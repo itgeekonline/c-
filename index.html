@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# Тренажер</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    color: #222;
+}
+
+.topbar {
+    background: #24292f;
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.nav-button {
+    background: #444c56;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.nav-button:hover {
+    background: #57606a;
+}
+
+.nav-menu {
+    display: none;
+    position: absolute;
+    right: 25px;
+    top: 60px;
+    background: white;
+    color: #222;
+    width: 300px;
+    max-height: 450px;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    z-index: 100;
+}
+
+.nav-menu.show {
+    display: block;
+}
+
+.nav-item {
+    padding: 13px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.nav-item:hover {
+    background: #f0f0f0;
+}
+
+.nav-item.active {
+    background: #e6f0ff;
+    color: #0969da;
+    font-weight: bold;
+}
+
+.nav-section-title {
+    padding: 11px 16px 8px;
+    background: #f3f4f6;
+    color: #57606a;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-top: 1px solid #e5e7eb;
+    cursor: default;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 0 20px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    min-width: 0;
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 27px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-top: 25px;
+}
+
+p {
+    line-height: 1.6;
+}
+
+pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 15px;
+    border-radius: 7px;
+    overflow-x: auto;
+    line-height: 1.5;
+}
+
+code {
+    background: #eee;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+pre code {
+    background: transparent;
+    padding: 0;
+}
+
+textarea {
+    width: 100%;
+    height: 230px;
+    padding: 15px;
+    font-family: Consolas, monospace;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #0969da;
+}
+
+button {
+    cursor: pointer;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.action-button {
+    border: none;
+    border-radius: 6px;
+    padding: 11px 18px;
+    font-size: 14px;
+    color: white;
+    background: #0969da;
+}
+
+.action-button:hover {
+    opacity: 0.9;
+}
+
+.secondary {
+    background: #57606a;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    display: none;
+    line-height: 1.5;
+}
+
+.success {
+    display: block;
+    background: #dafbe1;
+    color: #116329;
+}
+
+.error {
+    display: block;
+    background: #ffebe9;
+    color: #cf222e;
+}
+
+.output-title {
+    margin-top: 25px;
+    font-weight: bold;
+}
+
+iframe {
+    width: 100%;
+    height: 120px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+}
+
+.level-counter {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 800px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        padding: 13px 15px;
+    }
+
+    .nav-menu {
+        right: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">C# Тренажер</div>
+    <button class="nav-button" onclick="toggleNavigation()">☰ Навігація</button>
+    <div class="nav-menu" id="navMenu"></div>
+</header>
+
+<main class="container">
+
+    <section class="panel">
+        <div class="level-counter" id="levelCounter"></div>
+        <h1 id="levelTitle"></h1>
+        <div id="levelDescription"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Ваш код</h2>
+
+        <textarea id="codeInput"
+            placeholder="Напишіть свій код C# тут..."></textarea>
+
+        <div class="actions">
+            <button class="action-button" onclick="checkAnswer()">Перевірити</button>
+            <button class="action-button secondary" onclick="prevLevel()">← Попередній</button>
+            <button class="action-button secondary" onclick="nextLevel()">Наступний →</button>
+        </div>
+
+        <div id="result" class="result"></div>
+
+        <div class="output-title">Результат виконання:</div>
+        <iframe id="outputFrame"></iframe>
+    </section>
+
+</main>
+
+<script>
+
+const levels = [
+
+{
+    title: "C#: Привіт, Світ!",
+    description: `
+        <p>C# — це сучасна мова програмування, розроблена компанією Microsoft.
+        Вона використовується для створення різноманітних програм: від вебсайтів
+        до комп'ютерних ігор.</p>
+
+        <p>C# є кросплатформною мовою програмування. Це означає, що програми,
+        написані нею, можуть працювати на різних операційних системах.</p>
+
+        <p>Для виведення інформації на екран використовується команда
+        <code>Console.WriteLine()</code>.</p>
+
+        <p>Наприклад:</p>
+        <pre><code>Console.WriteLine("Hello, World!");</code></pre>
+
+        <h2>Завдання</h2>
+        <p>Напишіть програму, яка виведе на екран текст
+        <code>Hello, World!</code>.</p>
+    `,
+    answer: `Console.WriteLine("Hello, World!");`,
+    output: `Hello, World!`
+},
+
+{
+    title: "C#: Коментарі",
+    description: `
+        <p>Коментарі — це текст у програмному коді, який не виконується
+        комп'ютером. Вони потрібні програмістам для пояснення коду.</p>
+
+        <h2>Однорядкові коментарі</h2>
+        <p>Для створення однорядкового коментаря використовують два символи
+        <code>//</code>.</p>
+
+        <pre><code>// Це однорядковий коментар
+Console.WriteLine("Привіт!");</code></pre>
+
+        <h2>Багаторядкові коментарі</h2>
+        <p>Вони починаються з <code>/*</code> і закінчуються символами
+        <code>*/</code>.</p>
+
+        <pre><code>/*
+Це багаторядковий
+коментар
+*/</code></pre>
+
+        <h2>Документувальні коментарі</h2>
+        <p>Для них використовують три символи <code>///</code>.
+        Такі коментарі допомагають створювати документацію до коду.</p>
+
+        <pre><code>/// Це документувальний коментар</code></pre>
+
+        <h2>Завдання</h2>
+        <p>Напишіть однорядковий коментар із текстом
+        <code>You know nothing, Jon Snow!</code>.</p>
+    `,
+    answer: `// You know nothing, Jon Snow!`,
+    output: `Коментарі не виконуються програмою.`
+},
+
+{
+    title: "C#: Інструкції (Statements)",
+    description: `
+        <p>Інструкція — це команда, яку комп'ютер повинен виконати.
+        Програма складається з послідовності таких інструкцій.</p>
+
+        <p>У C# більшість інструкцій закінчуються крапкою з комою
+        <code>;</code>.</p>
+
+        <p>Наприклад:</p>
+        <pre><code>Console.WriteLine("Robert");
+Console.WriteLine("Stannis");
+Console.WriteLine("Renly");</code></pre>
+
+        <p>Кожна команда <code>Console.WriteLine()</code> виводить текст
+        на окремому рядку. Інструкції виконуються послідовно — одна за одною.</p>
+
+        <h2>Завдання</h2>
+        <p>Напишіть три інструкції, які виведуть на екран імена
+        <code>Robert</code>, <code>Stannis</code> та <code>Renly</code>,
+        кожне з нового рядка.</p>
+    `,
+    answer: `Console.WriteLine("Robert");
+Console.WriteLine("Stannis");
+Console.WriteLine("Renly");`,
+    output: `Robert
+Stannis
+Renly`
+},
+
+{
+    title: "C#: Помилки оформлення (синтаксису)",
+    description: `
+        <p>Синтаксис — це правила написання програмного коду.
+        Якщо порушити ці правила, компілятор повідомить про синтаксичну помилку.</p>
+
+        <p>Наприклад, у цьому коді пропущено закривальні лапки:</p>
+
+        <pre><code>Console.WriteLine("Привіт!);</code></pre>
+
+        <p>А в цьому прикладі не вистачає закривальної дужки:</p>
+
+        <pre><code>Console.WriteLine("Привіт!";</code></pre>
+
+        <p>Такі помилки не дозволяють програмі правильно скомпілюватися.</p>
+
+        <h2>Завдання</h2>
+        <p>Напишіть правильну інструкцію, яка виведе на екран текст
+        <code>What Is Dead May Never Die</code>.</p>
+        <p>Не забудьте про лапки, дужки та крапку з комою.</p>
+    `,
+    answer: `Console.WriteLine("What Is Dead May Never Die");`,
+    output: `What Is Dead May Never Die`
+},
+
+{
+    title: "C#: Арифметичні операції",
+    description: `
+        <p>У C# можна виконувати звичайні математичні операції.</p>
+
+        <p>Основні арифметичні оператори:</p>
+
+        <ul>
+            <li><code>+</code> — додавання;</li>
+            <li><code>-</code> — віднімання;</li>
+            <li><code>*</code> — множення;</li>
+            <li><code>/</code> — ділення;</li>
+            <li><code>%</code> — остача від ділення.</li>
+        </ul>
+
+        <p>Наприклад:</p>
+
+        <pre><code>Console.WriteLine(5 + 3); // 8
+Console.WriteLine(5 - 3); // 2
+Console.WriteLine(5 * 3); // 15
+Console.WriteLine(9 / 3); // 3
+Console.WriteLine(10 % 3); // 1</code></pre>
+
+        <p>Зверніть увагу: якщо ділити одне ціле число на інше ціле число,
+        результат також буде цілим. Наприклад, <code>5 / 2</code> дасть
+        <code>2</code>, а не <code>2.5</code>.</p>
+
+        <h2>Завдання</h2>
+        <p>Напишіть програму, яка виведе на екран результат ділення
+        числа <code>81</code> на <code>9</code>.</p>
+    `,
+    answer: `Console.WriteLine(81 / 9);`,
+    output: `9`
+},
+
+{
+    title: "C#: Оператори",
+    description: `
+        <p>Перш ніж рухатися далі, розберімо базову термінологію.</p>
+
+        <p>Знак операції, наприклад <code>+</code>, називається
+        <strong>оператором</strong>. Оператор — це символ, який виконує
+        певну операцію, наприклад додавання.</p>
+
+        <pre><code>Console.WriteLine(8 + 2);</code></pre>
+
+        <p>У цьому прикладі <code>+</code> — це оператор, а числа
+        <code>8</code> і <code>2</code> — це <strong>операнди</strong>.</p>
+
+        <p>Під час додавання ми маємо два операнди: один ліворуч,
+        а інший праворуч від знака <code>+</code>.</p>
+
+        <p>Операції, для виконання яких потрібні два операнди,
+        називаються <strong>бінарними</strong>.</p>
+
+        <p>Якщо пропустити хоча б один операнд, наприклад у виразі
+        <code>3 + ;</code>, програма завершиться із синтаксичною помилкою.</p>
+
+        <p>Операції бувають не лише бінарними, а й <strong>унарними</strong>
+        (з одним операндом) і навіть <strong>тернарними</strong>
+        (із трьома операндами).</p>
+
+        <pre><code>Console.WriteLine(-3); // => -3</code></pre>
+
+        <p>Це приклад застосування унарної операції до числа
+        <code>3</code>. Оператор мінус перед трійкою вказує компілятору
+        взяти число <code>3</code> і знайти протилежне йому число —
+        <code>-3</code>.</p>
+
+        <p>Це може трохи збивати з пантелику, адже <code>-3</code>
+        є водночас і числом, і результатом застосування оператора
+        до операнда.</p>
+
+        <h2>Завдання</h2>
+        <p>Напишіть програму, яка обчислить різницю між числами
+        <code>6</code> і <code>-81</code> та виведе результат на екран.</p>
+        
+        <p>Важливо: Якщо вам потрібно відняти від'ємне число, береться унарний мінус разом із числом у дужки, щоб не виникало конфлікту знаків:
+           6 - (-81). Нагадуємо, що віднімання від'ємного числа за правилами математики еквівалентне додаванню: 6 − (−81)= 6 + 81 = 87.</p>
+    `,
+    answer: `Console.WriteLine(6 - (-81));`,
+    output: `87`
+},
+
+{
+    title: "C#: Комутативна операція",
+    description: `
+        <p>Усі ми пам'ятаємо зі школи: «від перестановки доданків сума
+        не змінюється». Це один із базових законів арифметики, який
+        називається <strong>комутативним законом</strong>.</p>
+
+        <p>Бінарна операція є комутативною, якщо після перестановки
+        операндів результат залишається тим самим.</p>
+
+        <p>Очевидно, що додавання — комутативна операція:</p>
+
+        <pre><code>3 + 2 = 2 + 3</code></pre>
+
+        <p>А чи є комутативною операція віднімання? Ні:</p>
+
+        <pre><code>2 - 3 ≠ 3 - 2</code></pre>
+
+        <p>У програмуванні цей закон працює так само, як і в арифметиці.
+        Більшість операцій, з якими ми стикаємося, не є комутативними.</p>
+
+        <p>Тому завжди звертайте увагу на порядок операндів.</p>
+
+        <h2>Завдання</h2>
+
+        <p>Це завдання безпосередньо не пов'язане з темою уроку,
+        але допоможе попрактикуватися з арифметичними операціями
+        та виведенням результатів на екран.</p>
+
+        <p>Напишіть програму, яка обчислить і послідовно виведе
+        на екран значення двох математичних виразів:</p>
+
+        <ul>
+            <li><code>3</code> помножити на <code>5</code>;</li>
+            <li><code>-8</code> поділити на <code>-4</code>.</li>
+        </ul>
+
+        <p>Кожен результат потрібно вивести з нового рядка.</p>
+    `,
+    answer: `Console.WriteLine(3 * 5);
+Console.WriteLine(-8 / -4);`,
+    output: `15
+2`
+},
+
+{
+    title: "C#: Композиція операцій",
+    description: `
+        <p>А що, якщо потрібно обчислити вираз
+        <code>3 + 5 - 2</code>? Саме так ми його й запишемо:</p>
+
+        <pre><code>Console.WriteLine(3 + 5 - 2);
+// 3 + 5 - 2 => 8 - 2 => 6</code></pre>
+
+        <p>Комп'ютер виконує арифметичні обчислення відповідно
+        до математичних правил: спочатку ділення та множення,
+        потім додавання та віднімання.</p>
+
+        <p>Наприклад:</p>
+
+        <pre><code>Console.WriteLine(2 * 4 * 5 * 10);
+// 2 * 4 * 5 * 10 => 8 * 5 * 10 => 40 * 10 => 400</code></pre>
+
+        <p>Операції можна поєднувати між собою, створюючи дедалі
+        складніші вирази.</p>
+
+        <p>Розгляньмо приклад <code>2 * 4 * 5 * 10</code>:</p>
+
+        <ol>
+            <li>Спочатку обчислюється <code>2 * 4</code>, отримуємо <code>8 * 5 * 10</code>.</li>
+            <li>Потім обчислюється <code>8 * 5</code>, отримуємо <code>40 * 10</code>.</li>
+            <li>Нарешті виконується останнє множення — результат <code>400</code>.</li>
+        </ol>
+
+        <h2>Завдання</h2>
+
+        <p>Напишіть програму, яка обчислить значення виразу:</p>
+
+        <pre><code>8 / 2 + 5 - -3 / 2</code></pre>
+
+        <p>Не обчислюйте нічого самостійно — ваша програма повинна
+        виконати всі обчислення сама.</p>
+
+        <p>Зверніть увагу: у C# за замовчуванням використовується
+        цілочисельне ділення. Наприклад, <code>3 / 2</code> дорівнює
+        <code>1</code>.</p>
+    `,
+    answer: `Console.WriteLine(8 / 2 + 5 - -3 / 2);`,
+    output: `10`
+},
+
+{
+    title: "C#: Пріоритет операцій",
+    description: `
+        <p>Подивіться уважно на вираз <code>2 + 2 * 2</code>
+        і спробуйте обчислити його подумки.</p>
+
+        <p>Правильна відповідь — <strong>6</strong>.</p>
+
+        <p>Якщо у вас вийшло <code>8</code>, цей урок саме для вас.</p>
+
+        <p>У математиці існує поняття <strong>пріоритету операцій</strong>.
+        Пріоритет визначає послідовність виконання операцій.</p>
+
+        <p>Наприклад, множення та ділення мають вищий пріоритет,
+        ніж додавання та віднімання.</p>
+
+        <pre><code>2 + 3 * 2
+// Спочатку 3 * 2, потім 2 + 6
+// Результат: 8</code></pre>
+
+        <p>Іноді обчислення потрібно виконувати в іншому порядку.
+        Для цього використовують круглі дужки.</p>
+
+        <pre><code>(2 + 2) * 2
+// Спочатку 2 + 2, потім множення
+// Результат: 8</code></pre>
+
+        <p>Дужки можна ставити навколо будь-якої операції
+        та вкладати одна в одну.</p>
+
+        <pre><code>Console.WriteLine(3 * (4 - 2)); // => 6
+Console.WriteLine(7 * 3 + (4 / 2) - (8 + (2 - 1))); // => 14</code></pre>
+
+        <p>Іноді вираз важко сприймати візуально. Тоді можна
+        додати дужки, щоб зробити порядок обчислень зрозумілішим.</p>
+
+        <p>Пам'ятайте: код пишеться для людей, адже його читатимуть
+        люди, а комп'ютери лише виконуватимуть його.</p>
+
+        <h2>Завдання</h2>
+
+        <p>Дано вираз:</p>
+
+        <pre><code>70 * 3 + 4 / 8 + 2</code></pre>
+
+        <p>Розставте дужки так, щоб обидва додавання
+        (<code>3 + 4</code> та <code>8 + 2</code>)
+        обчислювалися в першу чергу.</p>
+
+        <p>Виведіть результат на екран.</p>
+    `,
+    answer: `Console.WriteLine(70 * (3 + 4) / (8 + 2));`,
+    output: `49`
+},
+
+{
+    title: "C#: Числа з рухомою комою",
+    description: `
+        <p>У математиці існують різні види чисел. Наприклад,
+        натуральні числа — це цілі числа від одного й більше,
+        а раціональні можуть мати дробову частину, наприклад <code>0.5</code>.</p>
+
+        <p>З погляду будови комп'ютерів між цими видами чисел
+        є суттєва різниця.</p>
+
+        <p>Спробуйте відповісти на запитання: скільки буде
+        <code>0.2 + 0.1</code>?</p>
+
+        <p>А тепер подивімося, що покаже C#:</p>
+
+        <pre><code>Console.WriteLine(0.2 + 0.1);
+// => 0.30000000000000004</code></pre>
+
+        <p>Додавання двох дробових чисел несподівано призвело
+        до неточного результату.</p>
+
+        <p>Причина полягає в обмеженнях пам'яті комп'ютера.
+        Кількість чисел нескінченна, але обсяг пам'яті для їх
+        зберігання — ні.</p>
+
+        <p>Для цілих чисел існує максимальне значення типу даних.
+        Наприклад:</p>
+
+        <pre><code>Console.WriteLine(int.MaxValue);
+// => 2147483647</code></pre>
+
+        <p>А дробові числа мають складнішу структуру зберігання.
+        Тому деякі значення неможливо представити абсолютно точно.</p>
+
+        <p>Для розробників важливо розуміти, що операції з числами
+        з рухомою комою можуть бути неточними. У задачах, де потрібна
+        висока точність, слід використовувати відповідні типи даних
+        та спеціальні методи обчислень.</p>
+
+        <h2>Завдання</h2>
+
+        <p>Обчисліть і виведіть на екран добуток двох чисел:
+        <code>0.39</code> та <code>0.22</code>.</p>
+    `,
+    answer: `Console.WriteLine(0.39 * 0.22);`,
+    output: `0.0858`
+},
+
+{
+    title: "C#: Оформлення коду",
+    description: `
+        <p>Тепер, коли ми вже навчилися писати прості програми,
+        можна поговорити про те, як правильно оформлювати код.</p>
+
+        <p>Код програми потрібно оформлювати так, щоб він був
+        зрозумілим і простим для подальшої підтримки.</p>
+
+        <p>Спеціальні набори правил називаються стандартами.
+        У C# одним із найпоширеніших є стандарт Microsoft.</p>
+
+        <p>У програмуванні існують інструменти, які називаються
+        <strong>лінтерами</strong>. Вони перевіряють код на відповідність
+        стандартам і можуть автоматично виправляти деякі помилки оформлення.</p>
+
+        <p>Для C# можна використовувати інструмент
+        <code>dotnet format</code>.</p>
+
+        <p>Подивіться на приклад:</p>
+
+        <pre><code>Console.WriteLine(8/2+5 - -3 / 2);</code></pre>
+
+        <p>Лінтер повідомить про порушення форматування.
+        Зокрема, правило вимагає наявності пробілів між операторами
+        та операндами.</p>
+
+        <p>Правильніше оформлений варіант:</p>
+
+        <pre><code>Console.WriteLine(8 / 2 + 5 - -3 / 2);</code></pre>
+
+        <p>Але цей код усе ще складно сприймати через відсутність дужок.
+        Краще зробити так:</p>
+
+        <pre><code>Console.WriteLine((8 / 2) + 5 - (-3 / 2));</code></pre>
+
+        <p>Результат залишається тим самим, але порядок обчислень
+        стає зрозумілішим.</p>
+
+        <p>Лінтер — це корисний інструмент, але він не замінює
+        самостійного аналізу та покращення читабельності коду.</p>
+
+        <h2>Завдання</h2>
+        
+        <p>Напишіть програму, яка обчислить і виведе на екран результат виразу: від суми чисел 5 і 2 відніміть добуток чисел 3 і 7.
+Вимоги до оформлення:
+Додайте пробіли з обох боків від бінарних операторів (+, -, *).
+Використовуйте дужки (), щоб чітко відокремити суму (5 + 2) та зробити порядок дій очевидним для інших розробників.</p>
+    `,
+    answer: `Console.WriteLine((5 + 2) - (3 * 7));`,
+    output: `-14`
+},
+
+{
+    title: "C#: Лапки",
+    description: `
+        <p>Які з наведених варіантів є рядками?</p>
+
+        <pre><code>"Hello"
+"Goodbye"
+"G"
+" "
+""</code></pre>
+
+        <p>Перші два варіанти — це рядки. Але що стосовно інших?</p>
+
+        <p>Будь-який окремий символ у подвійних лапках також є рядком.
+        Порожній рядок <code>""</code> — це теж рядок.</p>
+
+        <p>Тобто рядком вважається все, що знаходиться всередині
+        подвійних лапок: навіть пробіл, один символ або відсутність символів.</p>
+
+        <p>Уявімо, що потрібно вивести текст
+        <code>Dragon's mother</code>.</p>
+
+        <p>Цей варіант працюватиме правильно:</p>
+
+        <pre><code>Console.WriteLine("Dragon's mother");</code></pre>
+
+        <p>А що робити, якщо потрібно створити рядок:</p>
+
+        <pre><code>Dragon's mother said "No"</code></pre>
+
+        <p>Якщо просто спробувати вивести його, виникне помилка:</p>
+
+        <pre><code>Console.WriteLine("Dragon's mother said "No"");</code></pre>
+
+        <p>Проблема в тому, що C# сприймає лапки навколо слова
+        <code>No</code> як завершення рядка.</p>
+
+        <p>Для виведення таких рядків використовують
+        <strong>символ екранування</strong> — <code>\\</code>.</p>
+
+        <p>Якщо поставити його перед подвійною лапкою, компілятор
+        сприйматиме цю лапку як частину рядка, а не як його межу.</p>
+
+        <pre><code>Console.WriteLine("Dragon's mother said \\"No\\"");</code></pre>
+
+        <h2>Завдання</h2>
+
+        <p>Напишіть програму, яка виведе на екран наступний текст (разом із зовнішніми та внутрішніми лапками):
+
+"Khal Drogo's favorite word is "athjahakar""
+
+Підказка:
+Використовуйте \" для кожної подвійної лапки, яка має з'явитися на екрані. Апостроф ' екранувати не потрібно.</p>
+    `,
+    answer: `Console.WriteLine("\\"Khal Drogo's favorite word is \\"athjahakar\\"\\"");`,
+    output: `"Khal Drogo's favorite word is "athjahakar""`
+},
+
+{
+    title: "C#: Керівні послідовності",
+    description: `
+        <p>Уявімо, що ми хочемо вивести діалог Матері Драконів
+        зі своєю дитиною:</p>
+
+        <pre><code>- Are you hungry?
+- Aaaarrrgh!</code></pre>
+
+        <p>Якщо передати весь текст одним рядком, він виведеться
+        без перенесення:</p>
+
+        <pre><code>Console.WriteLine("- Are you hungry?- Aaaarrrgh!");</code></pre>
+
+        <p>Щоб перейти на новий рядок, використовують спеціальний
+        символ <code>\\n</code>.</p>
+
+        <pre><code>Console.WriteLine("- Are you hungry?\\n- Aaaarrrgh!");</code></pre>
+
+        <p>Результат:</p>
+
+        <pre><code>- Are you hungry?
+- Aaaarrrgh!</code></pre>
+
+        <p><code>\\n</code> — це спеціальний символ перенесення рядка.
+        Його також називають LF (Line Feed).</p>
+
+        <p>Хоча в записі ми бачимо два символи — зворотну скісну риску
+        та літеру <code>n</code>, для комп'ютера це один спеціальний символ.</p>
+
+        <p>Наприклад:</p>
+
+        <pre><code>"a".Length;    // 1
+"\\n".Length;   // 1
+"\\n\\n".Length; // 2</code></pre>
+
+        <p>Крім перенесення рядка, існують інші керівні послідовності.
+        Наприклад, табуляція записується як <code>\\t</code>.</p>
+
+        <p>Розгляньмо ще один приклад:</p>
+
+        <pre><code>Console.WriteLine("Gregor Clegane\\nDunsen\\nPolliver\\nChiswyck");</code></pre>
+
+        <p>На екрані з'явиться:</p>
+
+        <pre><code>Gregor Clegane
+Dunsen
+Polliver
+Chiswyck</code></pre>
+
+        <p>Важливо пам'ятати, що <code>Console.WriteLine()</code>
+        автоматично додає перенесення рядка наприкінці виведеного тексту.</p>
+
+        <p>Якщо потрібно вивести символи <code>\\n</code> саме як текст,
+        а не виконати перенесення, можна використати подвійний
+        зворотний слеш: <code>\\\\n</code>.</p>
+
+        <pre><code>Console.WriteLine("Joffrey loves using \\\\n");</code></pre>
+
+        <p>Результат:</p>
+
+        <pre><code>Joffrey loves using \\n</code></pre>
+
+        <h2>Завдання</h2>
+
+        <p>Напишіть програму, яка виведе на екран діалог із двох рядків за допомогою одинчного виклику Console.WriteLine():</p>
+
+        <pre><code>- Did Joffrey agree?
+- He did. He also said "I love using \\n".</code></pre>
+
+        <p>💡 Підказка для виконання:
+Щоб отримати такий результат усередині одного рядка, зверніть увагу на 3 речі:
+Перенесення на новий рядок: Використайте \n, щоб розбити текст на два рядки.
+Внутрішні лапки: Щоб вивести лапки навколо фрази, скористайтеся \".
+Текст \n на екрані: Щоб компілятор не переносив рядок, а вивів сам текст \n, запишіть його через подвійний слеш — \\n (перший слеш «скасовує» команду перенесення для другого).</p>
+    `,
+    answer: `Console.WriteLine("- Did Joffrey agree?\\n- He did. He also said \\"I love using \\\\n\\".");`,
+    output: `- Did Joffrey agree?
+- He did. He also said "I love using \\n".`
+},
+
+{
+    title: "C#: Конкатенація",
+    description: `
+        <p>Програми, які створюють розробники, постійно працюють
+        із рядками. Усе, що ми бачимо на сайтах і в мобільних
+        застосунках, так чи інакше представлено у вигляді тексту.</p>
+
+        <p>Часто цей текст є динамічним, тобто складається з різних
+        частин, які потрібно об'єднати.</p>
+
+        <p>Операція з'єднання рядків у програмуванні називається
+        <strong>конкатенацією</strong>.</p>
+
+        <pre><code>// Оператор такий самий, як і для додавання чисел,
+// але тут він має інше значення
+Console.WriteLine("Dragon" + "stone");
+// => Dragonstone</code></pre>
+
+        <p>Об'єднання рядків завжди відбувається в тому самому порядку,
+        у якому записані операнди. Лівий операнд стає лівою частиною
+        рядка, а правий — правою.</p>
+
+        <p>Ще декілька прикладів:</p>
+
+        <pre><code>Console.WriteLine("Kings" + "wood"); // => Kingswood
+Console.WriteLine("road" + "Kings"); // => roadKings
+Console.WriteLine("King's" + "Landing"); // => King'sLanding</code></pre>
+
+        <p>В останньому прикладі назва міста написана неправильно:
+        між словами потрібен пробіл.</p>
+
+        <p>Пробіли в самому коді ліворуч і праворуч від оператора
+        <code>+</code> не мають значення, адже вони не є частиною рядків.</p>
+
+        <p>Є декілька способів додати пробіл:</p>
+
+        <pre><code>// Пробіл у лівій частині
+Console.WriteLine("King's " + "Landing");
+
+// Пробіл у правій частині
+Console.WriteLine("King's" + " Landing");
+
+// Окремий рядок із пробілом
+Console.WriteLine("King's" + " " + "Landing");</code></pre>
+
+        <p>Пробіл — такий самий символ, як і будь-який інший.
+        Кількість пробілів впливає на відстань між словами.</p>
+
+        <h2>Завдання</h2>
+
+        <p>Використовуючи <code>Console.WriteLine()</code>,
+        об'єднайте слова та виведіть на екран фразу:</p>
+
+        <pre><code>Winter came for the House of Frey.</code></pre>
+
+        <h2>Підказки</h2>
+
+        <p>Кожне слово потрібно записати окремо та взяти
+        в подвійні лапки.</p>
+
+        <p>Наприклад: <code>"Winter "</code>.</p>
+
+        <p>Не забудьте про пробіли після кожного слова.</p>
+    `,
+    answer: `Console.WriteLine("Winter " + "came " + "for " + "the " + "House " + "of " + "Frey.");`,
+    output: `Winter came for the House of Frey.`
+}
+
+,
+{
+    title: "C#: Що таке змінна",
+    description: `
+        <p>Змінні дають змогу зберігати дані та використовувати їх у програмі.
+        Кожна змінна має ім'я та значення.</p>
+
+        <p>Для оголошення змінної можна використовувати ключове слово
+        <code>var</code>. Наприклад:</p>
+
+        <pre><code>var greeting = "Father!";
+Console.WriteLine(greeting);</code></pre>
+
+        <p>У цьому прикладі створюється змінна <code>greeting</code>,
+        якій присвоюється рядок <code>Father!</code>.</p>
+
+        <p>Імена змінних мають відповідати правилам мови C#:
+        вони можуть містити літери, цифри та символ підкреслення,
+        але не можуть починатися з цифри. Також важливо пам'ятати,
+        що C# розрізняє великі та малі літери.</p>
+
+        <p>Для імен, які збігаються з ключовими словами мови,
+        можна використати символ <code>@</code> на початку.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>motto</code> зі значенням
+        <code>What Is Dead May Never Die!</code> та виведіть її на екран.</p>
+    `,
+    answer: String.raw`var motto = "What Is Dead May Never Die!";
+Console.WriteLine(motto);`,
+    output: `What Is Dead May Never Die!`
+},
+{
+    title: "C#: Зміна змінної",
+    description: `
+        <p>Після створення змінної її значення можна змінювати.
+        Для цього достатньо звернутися до неї за ім'ям і присвоїти
+        нове значення за допомогою оператора <code>=</code>.</p>
+
+        <pre><code>var name = "Brienna";
+name = "anneirB";
+Console.WriteLine(name);</code></pre>
+
+        <p>Зверніть увагу: під час повторного присвоєння значення
+        не потрібно знову писати <code>var</code>. Змінна вже оголошена.</p>
+
+        <p>C# — статично типізована мова. Це означає, що після створення
+        змінної її тип не можна довільно змінити на інший.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>name</code> зі значенням
+        <code>Brienna</code>, змініть її значення на
+        <code>anneirB</code> та виведіть нове значення на екран.</p>
+    `,
+    answer: String.raw`var name = "Brienna";
+name = "anneirB";
+Console.WriteLine(name);`,
+    output: `anneirB`
+},
+{
+    title: "C#: Вибір імені змінної",
+    description: `
+        <p>Назви змінних мають бути зрозумілими та передавати зміст
+        даних, які вони зберігають. Наприклад, замість короткого
+        <code>x</code> краще використати назву, яка пояснює призначення
+        змінної.</p>
+
+        <p>Зазвичай імена змінних у C# пишуть англійською мовою.
+        Не варто використовувати транслітерацію або випадкові скорочення.</p>
+
+        <pre><code>var myBrothersCount = 2;
+Console.WriteLine(myBrothersCount);</code></pre>
+
+        <p>Назва <code>myBrothersCount</code> зрозуміло пояснює,
+        що саме зберігається у змінній.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну з назвою <code>myBrothersCount</code>,
+        яка зберігатиме кількість братів — <code>2</code>.
+        Виведіть значення змінної на екран.</p>
+    `,
+    answer: String.raw`var myBrothersCount = 2;
+Console.WriteLine(myBrothersCount);`,
+    output: `2`
+},
+{
+    title: "C#: Помилки під час роботи зі змінними",
+    description: `
+        <p>Під час роботи зі змінними можна припуститися різних помилок.
+        Наприклад, спробувати використати змінну до її оголошення
+        або написати її назву з помилкою.</p>
+
+        <pre><code>Console.WriteLine(dragon);</code></pre>
+
+        <p>Якщо змінну <code>dragon</code> не було оголошено раніше,
+        компілятор повідомить про помилку. Зокрема, помилка
+        <code>CS0103</code> означає, що ім'я не існує в поточному контексті.</p>
+
+        <p>Також не можна повторно оголошувати змінну з тим самим ім'ям
+        у тій самій області видимості.</p>
+
+        <h2>Завдання</h2>
+        <p>Оголосіть змінну <code>dragon</code> зі значенням
+        <code>Dragon</code>, а потім виведіть її на екран.</p>
+    `,
+    answer: String.raw`var dragon = "Dragon";
+Console.WriteLine(dragon);`,
+    output: `Dragon`
+},
+{
+    title: "C#: Вирази у визначеннях",
+    description: `
+        <p>Під час оголошення змінної їй можна присвоїти не лише готове значення, а й результат обчислення виразу.</p>
+
+        <p>Розглянемо приклад конвертації валют. Спочатку переведемо євро в долари, а потім долари у гривні:</p>
+
+        <pre><code>var eurosCount = 100;
+var dollarsCount = eurosCount * 1.25;
+var hryvniasCount = dollarsCount * 40;
+
+Console.WriteLine($"{dollarsCount:F1}");
+Console.WriteLine($"{hryvniasCount:F1}");</code></pre>
+
+        <p>У цьому прикладі:</p>
+        <ul>
+            <li><code>eurosCount</code> — початкова сума в євро;</li>
+            <li><code>dollarsCount</code> — сума після переведення євро в долари;</li>
+            <li><code>hryvniasCount</code> — сума після переведення доларів у гривні.</li>
+        </ul>
+
+        <p>Ми використовуємо умовні курси: <code>1 EUR = 1.25 USD</code> та <code>1 USD = 40 UAH</code>.</p>
+
+        <h2>Як працює інтерполяція рядків?</h2>
+
+        <p>Зверніть увагу на команду:</p>
+
+        <pre><code>Console.WriteLine($"{dollarsCount:F1}");</code></pre>
+
+        <p>Розберімо її частинами:</p>
+
+        <ul>
+            <li><code>Console.WriteLine()</code> — команда, яка виводить інформацію на екран. Круглі дужки містять те, що потрібно вивести.</li>
+            <li><code>" "</code> — подвійні лапки позначають початок і кінець рядка. Усе, що знаходиться між ними, є текстом.</li>
+            <li><code>$</code> — спеціальний символ, який повідомляє C#, що цей рядок використовує інтерполяцію. Завдяки йому всередині тексту можна підставляти значення змінних.</li>
+            <li><code>{ }</code> — фігурні дужки позначають місце, куди потрібно вставити значення змінної або результат виразу.</li>
+            <li><code>dollarsCount</code> — назва змінної, значення якої потрібно вставити в рядок.</li>
+            <li><code>:F1</code> — форматування числа. Літера <code>F</code> означає формат числа з фіксованою кількістю знаків після десяткової крапки, а цифра <code>1</code> вказує, що потрібно залишити один знак після крапки.</li>
+        </ul>
+
+        <h2>Чому символи розташовані саме в такому порядку?</h2>
+
+        <p>Запис <code>$"{dollarsCount:F1}"</code> складається з кількох частин:</p>
+
+        <ol>
+            <li>Спочатку ставимо <code>$</code>, щоб увімкнути інтерполяцію.</li>
+            <li>Потім відкриваємо подвійні лапки <code>"</code>, щоб почати рядок.</li>
+            <li>У фігурних дужках <code>{}</code> вказуємо назву змінної.</li>
+            <li>Після двокрапки <code>:</code> вказуємо формат відображення числа — <code>F1</code>.</li>
+            <li>Закриваємо фігурні дужки, подвійні лапки та круглі дужки команди.</li>
+        </ol>
+
+        <p>Важливо: символ <code>$</code> ставиться перед відкривальними лапками, а не всередині рядка. Якщо його не написати, C# сприйматиме фігурні дужки як звичайний текст, а не як місце для підстановки значення змінної.</p>
+
+        <p>Наприклад, якщо <code>dollarsCount</code> дорівнює <code>125</code>, команда:</p>
+
+        <pre><code>Console.WriteLine($"{dollarsCount:F1}");</code></pre>
+
+        <p>виведе:</p>
+
+        <pre><code>125.0</code></pre>
+
+        <p>Аналогічно, якщо <code>hryvniasCount</code> дорівнює <code>5000</code>, результатом буде <code>5000.0</code>.</p>
+
+        <h2>Завдання</h2>
+
+        <p>Нехай початкова сума становить <code>100</code> євро.</p>
+
+        <p>1. Створіть змінну <code>eurosCount</code> зі значенням <code>100</code>.</p>
+        <p>2. Переведіть євро в долари за умовним курсом <code>1 EUR = 1.25 USD</code> та збережіть результат у змінній <code>dollarsCount</code>.</p>
+        <p>3. Переведіть отримані долари у гривні за умовним курсом <code>1 USD = 40 UAH</code> та збережіть результат у змінній <code>hryvniasCount</code>.</p>
+        <p>4. Виведіть спочатку суму в доларах, а потім суму у гривнях. Кожне значення має бути з нового рядка та містити один знак після десяткової крапки.</p>
+
+        <p>Для виведення використовуйте інтерполяцію рядків із форматом <code>F1</code>.</p>
+    `,
+    answer: String.raw`var eurosCount = 100;
+var dollarsCount = eurosCount * 1.25;
+var hryvniasCount = dollarsCount * 40;
+Console.WriteLine($"{dollarsCount:F1}");
+Console.WriteLine($"{hryvniasCount:F1}");`,
+    output: `125.0
+5000.0`
+},
+{
+    title: "C#: Змінні та конкатенація",
+    description: `
+        <p>Рядки, які зберігаються у змінних, можна об'єднувати
+        за допомогою оператора <code>+</code>. Це дає змогу створювати
+        повідомлення з різних частин.</p>
+
+        <pre><code>var greeting = "Hello";
+var firstName = "Joffrey";
+
+Console.WriteLine(greeting + ", " + firstName + "!");</code></pre>
+
+        <p>У рядках можна також використовувати керівну послідовність
+        <code>\\n</code>, щоб перейти на новий рядок.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінні <code>firstName</code>, <code>greeting</code>,
+        <code>info</code> та <code>intro</code> з такими значеннями:</p>
+        <ul>
+            <li><code>firstName</code> — <code>Joffrey</code>;</li>
+            <li><code>greeting</code> — <code>Hello</code>;</li>
+            <li><code>info</code> — <code>Here is important information about your account security.</code>;</li>
+            <li><code>intro</code> — <code>We couldn't verify you mother's maiden name.</code>.</li>
+        </ul>
+        <p>За допомогою конкатенації виведіть заголовок
+        <code>Hello, Joffrey!</code>, а потім текст листа.
+        Друге речення має починатися з нового рядка.</p>
+        <p>Використайте рівно два виклики <code>Console.WriteLine()</code>.</p>
+    `,
+    answer: String.raw`var firstName = "Joffrey";
+var greeting = "Hello";
+var info = "Here is important information about your account security.";
+var intro = "We couldn't verify you mother's maiden name.";
+Console.WriteLine(greeting + ", " + firstName + "!");
+Console.WriteLine(info + "\n" + intro);`,
+    output: `Hello, Joffrey!
+Here is important information about your account security.
+We couldn't verify you mother's maiden name.`
+},
+{
+    title: "C#: Іменування змінних",
+    description: `
+        <p>У програмуванні існує кілька поширених стилів іменування.</p>
+
+        <ul>
+            <li><code>kebab-case</code> — слова розділяються дефісами;</li>
+            <li><code>snake_case</code> — слова розділяються символами підкреслення;</li>
+            <li><code>CamelCase</code> — кожне слово починається з великої літери;</li>
+            <li><code>lowerCamelCase</code> — перше слово починається з малої літери, наступні — з великої.</li>
+        </ul>
+
+        <p>У C# для локальних змінних зазвичай використовують стиль
+        <code>lowerCamelCase</code>.</p>
+
+        <pre><code>var firstNumber = 11;
+var secondNumber = -100;
+Console.WriteLine(firstNumber * secondNumber);</code></pre>
+
+        <h2>Завдання</h2>
+        <p>Створіть дві змінні в стилі <code>lowerCamelCase</code>:
+        <code>firstNumber</code> зі значенням <code>11</code> та
+        <code>secondNumber</code> зі значенням <code>-100</code>.
+        Виведіть на екран добуток цих чисел.</p>
+    `,
+    answer: String.raw`var firstNumber = 11;
+var secondNumber = -100;
+Console.WriteLine(firstNumber * secondNumber);`,
+    output: `-1100`
+},
+{
+    title: "C#: Магічні числа",
+    description: `
+        <p>Магічними числами називають числа, які безпосередньо записані в коді та використовуються в обчисленнях без пояснення їхнього призначення. Наприклад, якщо ви бачите вираз 6 * 17, то не завжди зрозуміло, що саме означають числа 6 і 17: кількість замків, кількість кімнат у кожному замку, вік чи щось інше. Щоб зрозуміти це, доводиться шукати пояснення в інших частинах програми або здогадуватися.
+
+Проблема не в самих числах, а в тому, що їхнє значення та призначення незрозумілі з контексту. Якщо такі числа повторюються в різних місцях програми, їх також складніше змінювати: можна випадково пропустити одне з входжень або змінити число, яке має зовсім інше призначення.
+
+Тому замість використання незрозумілих чисел безпосередньо в обчисленнях краще зберігати їх у змінних із промовистими назвами. Так код стає зрозумілішим: за назвою змінної одразу видно, що означає число і для чого воно використовується.</p>
+
+
+        <pre><code>var castles = 6;
+var roomsPerCastle = 17;
+var totalRooms = castles * roomsPerCastle;</code></pre>
+
+        <h2>Завдання</h2>
+        <p>Король <code>King Balon the 6th</code> успадкував
+        <code>6</code> замків. Кожен новий король будує копію кожного
+        замку, у якому є по <code>17</code> кімнат.</p>
+        <p>Створіть змінну <code>king</code> зі значенням
+        <code>King Balon the 6th</code>, а також змінні з короткими
+        змістовними назвами для кількості замків і кімнат у кожному замку.
+        Обчисліть загальну кількість кімнат та виведіть речення:</p>
+        <pre><code>King Balon the 6th has 102 rooms.</code></pre>
+    `,
+    answer: String.raw`var king = "King Balon the 6th";
+var castles = 6;
+var roomsPerCastle = 17;
+var totalRooms = castles * roomsPerCastle;
+Console.WriteLine($"{king} has {totalRooms} rooms.");`,
+    output: `King Balon the 6th has 102 rooms.`
+},
+{
+    title: "C#: Інтерполяція",
+    description: `
+        <p>Інтерполяція рядків — це зручний спосіб вставляти значення
+        змінних безпосередньо в текст.</p>
+
+        <p>Для цього перед відкривальною лапкою рядка ставлять символ
+        <code>$</code>, а назви змінних або вирази записують у фігурних
+        дужках <code>{}</code>.</p>
+
+        <pre><code>var name = "Arya";
+Console.WriteLine($"Hello, {name}!");</code></pre>
+
+        <p>Під час виконання програми C# підставить значення змінної
+        замість виразу у фігурних дужках.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>stark</code> зі значенням
+        <code>Arya</code> та за допомогою інтерполяції виведіть
+        на екран речення:</p>
+        <pre><code>Do you want to eat, Arya?</code></pre>
+    `,
+    answer: String.raw`var stark = "Arya";
+Console.WriteLine($"Do you want to eat, {stark}?");`,
+    output: `Do you want to eat, Arya?`
+}
+
+
+,
+{
+    title: "C#: Для чого потрібні типи даних",
+    description: `
+        <p>У C# дані поділяються на типи. Наприклад, рядки належать до типу <code>string</code>, а цілі числа — до типу <code>int</code>.</p>
+
+        <p>Типи даних потрібні, щоб захищати програму від помилок. Вони визначають:</p>
+        <ul>
+            <li>які значення можна зберігати;</li>
+            <li>які операції можна виконувати над цими значеннями.</li>
+        </ul>
+
+        <p>Наприклад, числа можна множити між собою, а множення одного рядка на інший у C# не допускається:</p>
+        <pre><code>"one" * "two" // Помилка: оператор * не можна застосувати до двох рядків</code></pre>
+
+        <p>Тип значення часто можна визначити за способом його запису. Число записують без лапок, а рядок — у подвійних лапках:</p>
+        <pre><code>var age = 33;       // int
+var number = "33"; // string</code></pre>
+
+        <p>Хоча в другому прикладі всередині лапок записані цифри, це все одно рядок.</p>
+
+        <h2>Завдання</h2>
+        <p>Напишіть програму, яка виведе на екран результат ділення числа <code>3</code> на <code>2</code>.</p>
+        <p>Зверніть увагу на результат. Чому замість дробового числа виводиться ціле?</p>
+    `,
+    answer: `Console.WriteLine(3 / 2);`,
+    output: `1`
+},
+{
+    title: "C#: Явна типізація",
+    description: `
+        <p>Раніше ми оголошували змінні за допомогою ключового слова <code>var</code>. Але тип змінної можна вказати й самостійно.</p>
+
+        <pre><code>int age = 33;
+string greeting = "Hello!";</code></pre>
+
+        <p>У цьому прикладі ми явно вказали типи даних: <code>int</code> для цілого числа та <code>string</code> для рядка.</p>
+
+        <p>C# — статично типізована мова. Це означає, що тип змінної визначається під час її оголошення і надалі не змінюється.</p>
+
+        <p>Ключове слово <code>var</code> автоматично визначає тип за присвоєним значенням. Такий механізм називається <strong>виведенням типів</strong>. Якщо потрібно явно задати тип, можна написати його перед назвою змінної.</p>
+
+        <p>Наприклад, спроба присвоїти рядок змінній типу <code>int</code> призведе до помилки:</p>
+        <pre><code>int age = "thirty"; // Помилка: рядок не можна присвоїти змінній int</code></pre>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>greeting</code> зі значенням <code>One more time</code>. Явно вкажіть тип даних <code>string</code> та виведіть змінну на екран.</p>
+    `,
+    answer: String.raw`string greeting = "One more time";
+Console.WriteLine(greeting);`,
+    output: `One more time`
+},
+{
+    title: "C#: Які бувають типи даних",
+    description: `
+        <p>Типи даних у C# поділяються на дві великі групи: <strong>вбудовані</strong> та <strong>користувацькі</strong>. Вбудовані типи вже визначені в мові, а користувацькі створюють самі програмісти.</p>
+
+        <p>Серед вбудованих типів є кілька груп:</p>
+        <ul>
+            <li><code>int</code>, <code>long</code>, <code>short</code> та інші — для цілих чисел;</li>
+            <li><code>float</code> і <code>double</code> — для дробових чисел;</li>
+            <li><code>bool</code> — для логічних значень <code>true</code> та <code>false</code>;</li>
+            <li><code>string</code> — для рядків;</li>
+            <li><code>char</code> — для одного символу.</li>
+        </ul>
+
+        <p>Числові типи відрізняються обсягом пам'яті та діапазоном значень. Наприклад, тип <code>byte</code> може зберігати цілі числа від <code>0</code> до <code>255</code>, тому значення <code>270</code> для нього завелике.</p>
+        <pre><code>byte age = 25;  // Правильно
+// byte count = 270; // Помилка: значення завелике</code></pre>
+
+        <p>Для цілих чисел у звичайних задачах часто використовують <code>int</code>, а для дробових — <code>double</code>.</p>
+
+        <p>Тип <code>char</code> зберігає один символ і записується в одинарних лапках. Рядок <code>string</code> записується в подвійних лапках. Тому <code>'a'</code> — це символ, а <code>"a"</code> — рядок.</p>
+        <pre><code>char letter = 'a';
+string word = "a";</code></pre>
+
+        <p>Також у C# є типи <code>object</code> і <code>dynamic</code>. Тип <code>object</code> є базовим для інших типів, а <code>dynamic</code> дозволяє відкласти перевірку типу до виконання програми.</p>
+
+        <h2>Завдання</h2>
+        <p>Використовуючи конкатенацію, об'єднайте слово <code>hexlet</code>, символ <code>'-'</code> та число <code>7</code>. Виведіть результат на екран.</p>
+    `,
+    answer: String.raw`Console.WriteLine("hexlet" + '-' + 7);`,
+    output: `hexlet-7`
+},
+{
+    title: "C#: Значення null",
+    description: `
+        <p>У C# значення <code>null</code> означає, що змінна не посилається на жоден об'єкт або що значення ще не визначене.</p>
+
+        <p>Наприклад, якщо ми шукаємо користувача в базі даних, але такого користувача там немає, результат пошуку може бути <code>null</code>.</p>
+        <pre><code>string name = null;</code></pre>
+
+        <p>Значення <code>null</code> можна присвоювати змінним посилальних типів, наприклад <code>string</code>. Звичайні значимі типи, як-от <code>int</code>, за замовчуванням не можуть містити <code>null</code>.</p>
+        <pre><code>// Помилка: int не може зберігати null
+// int age = null;</code></pre>
+
+        <p>Якщо потрібно дозволити значимому типу зберігати <code>null</code>, для цього існують nullable-типи. До них ми повернемося пізніше.</p>
+
+        <h2>Завдання</h2>
+        <p>Оголосіть змінну <code>greeting</code> типу <code>string</code>, але не присвоюйте їй жодного значення.</p>
+    `,
+    answer: String.raw`string greeting;`,
+    output: `Змінну greeting оголошено без початкового значення.`
+},
+{
+    title: "C#: Явне перетворення типів",
+    description: `
+        <p>Під час програмування часто потрібно перетворювати значення одного типу на інший. Наприклад, дробове число можна перетворити на ціле.</p>
+
+        <p>Для явного перетворення числових типів можна вказати потрібний тип у круглих дужках перед значенням:</p>
+        <pre><code>double price = 5.9;
+int wholePrice = (int)price;
+Console.WriteLine(wholePrice); // 5</code></pre>
+
+        <p>Під час перетворення <code>double</code> на <code>int</code> дробова частина відкидається, а не округлюється.</p>
+
+        <p>Для перетворення рядків та інших типів можна використовувати методи класу <code>Convert</code>. Наприклад:</p>
+        <pre><code>int number = Convert.ToInt32("345");
+Console.WriteLine(number); // 345</code></pre>
+
+        <p>Перетворення можна поєднувати з іншими операціями, зокрема з конкатенацією рядків.</p>
+
+        <h2>Завдання</h2>
+        <p>Використовуючи явне перетворення типів і конкатенацію, виведіть на екран рядок <code>2 times</code>, отриманий із числа <code>2.9</code> та слова <code>times</code>.</p>
+        <p>Підказка: спочатку перетворіть число <code>2.9</code> на тип <code>int</code>, а потім об'єднайте результат із рядком.</p>
+    `,
+    answer: String.raw`Console.WriteLine((int) 2.9 + " times");`,
+    output: `2 times`
+}
+
+
+,
+{
+    title: "C#: Методи та їх виклик",
+    description: `
+        <p><strong>Метод</strong> — це іменований блок коду, який виконує певну дію або обчислення. Методи допомагають повторно використовувати готові операції та робити код зрозумілішим.</p>
+        <p>У C# методи можуть бути вбудованими (наприклад, методи для роботи з рядками) або створеними програмістом. Методи викликають за допомогою круглих дужок:</p>
+        <pre><code>var name = "hodor";
+Console.WriteLine(name.ToUpper()); // HODOR
+Console.WriteLine(name.ToLower()); // hodor</code></pre>
+        <p><code>ToUpper()</code> повертає рядок із великими літерами, а <code>ToLower()</code> — із малими. Результат методу можна зберегти у змінній або одразу передати іншому методу.</p>
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>name</code> зі значенням <code>hodor</code>. За допомогою методів <code>ToUpper()</code> і <code>ToLower()</code> виведіть фразу:</p>
+        <pre><code>HODOR says: "hodor"</code></pre>
+    `,
+    answer: String.raw`var name = "hodor";
+Console.WriteLine(name.ToUpper() + " says: \"" + name.ToLower() + "\"");`,
+    output: `HODOR says: "hodor"`
+},
+{
+    title: "C#: Параметри методів",
+    description: `
+        <p>Методи можуть приймати <strong>параметри</strong> — значення, які потрібні для виконання операції. Наприклад, <code>Replace()</code> приймає старий і новий фрагменти рядка, а <code>Substring()</code> — позицію початку та, за потреби, довжину фрагмента.</p>
+        <pre><code>var name = "Snow";
+Console.WriteLine(name.Replace("Snow", "Stark"));
+Console.WriteLine(name.Substring(1, 2));</code></pre>
+        <p>Індексація символів починається з нуля. Тому <code>name[0]</code> — перший символ, а <code>name[2]</code> — третій. Метод <code>IndexOf()</code> повертає індекс першого входження символу або підрядка.</p>
+        <h2>Завдання</h2>
+        <p>Є три рядки: <code>firstName</code>, <code>secondName</code> та <code>thirdName</code>. Створіть їх зі значеннями <code>Bran</code>, <code>Snow</code> та <code>Stark</code>. Виведіть через пробіл символи в такому порядку: третій символ першого імені, другий другого, четвертий третього, п'ятий другого та третій другого.</p>
+        <p>Пам'ятайте, що індекси починаються з нуля.</p>
+    `,
+    answer: String.raw`var firstName = "Bran";
+var secondName = "Snow";
+var thirdName = "Stark";
+Console.WriteLine(firstName[2] + " " + secondName[1] + " " + thirdName[3] + " " + secondName[4] + " " + secondName[2]);`,
+    output: `a n r w o`
+},
+{
+    title: "C#: Властивості",
+    description: `
+        <p><strong>Властивість</strong> дає змогу отримати інформацію про об'єкт. На відміну від методу, після назви властивості не ставлять круглі дужки.</p>
+        <pre><code>var name = "Robert I Baratheon";
+Console.WriteLine(name.Length); // 18
+Console.WriteLine(int.MaxValue);</code></pre>
+        <p><code>Length</code> — властивість рядка, яка повертає кількість символів. Також існують статичні властивості типів, наприклад <code>int.MaxValue</code> і <code>byte.MaxValue</code>.</p>
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>name</code> зі значенням <code>Robert I Baratheon</code>. За допомогою властивості <code>Length</code> виведіть речення:</p>
+        <pre><code>Robert I Baratheon has 18 characters in his name</code></pre>
+    `,
+    answer: String.raw`var name = "Robert I Baratheon";
+Console.WriteLine(name + " has " + name.Length + " characters in his name");`,
+    output: `Robert I Baratheon has 18 characters in his name`
+},
+{
+    title: "C#: Виклик методу — вираз",
+    description: `
+        <p>Вираз — це конструкція, яка повертає певне значення. Виклик методу, якщо метод повертає результат, також є виразом. Тому результат виклику можна використовувати безпосередньо всередині іншого виразу.</p>
+        <pre><code>var text = "Night";
+Console.WriteLine(text[0]);
+Console.WriteLine(text[text.Length - 1]);</code></pre>
+        <p>У другому рядку спочатку обчислюється <code>text.Length - 1</code>, а потім за цим індексом отримується останній символ.</p>
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>text</code> зі значенням <code>Night</code>. Виведіть перший та останній символи без створення додаткових змінних. Використайте лише два виклики <code>Console.WriteLine()</code>:</p>
+        <pre><code>First: N
+Last: t</code></pre>
+    `,
+    answer: String.raw`var text = "Night";
+Console.WriteLine("First: " + text[0]);
+Console.WriteLine("Last: " + text[text.Length - 1]);`,
+    output: `First: N
+Last: t`
+},
+{
+    title: "C#: Незмінність рядків",
+    description: `
+        <p>Рядки в C# є <strong>незмінними</strong> (immutable). Це означає, що методи рядка не змінюють початковий рядок, а повертають новий.</p>
+        <pre><code>var email = "  USER@EXAMPLE.COM  ";
+var normalizedEmail = email.Trim().ToLower();
+Console.WriteLine(normalizedEmail);</code></pre>
+        <p><code>Trim()</code> прибирає пробіли на початку та в кінці, а <code>ToLower()</code> перетворює літери на малі. Щоб зберегти результат, його потрібно присвоїти змінній.</p>
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>email</code> зі значенням <code>  USER@EXAMPLE.COM  </code> (із пробілами на початку та в кінці). Нормалізуйте адресу за допомогою <code>Trim()</code> і <code>ToLower()</code>, збережіть результат у змінній <code>normalizedEmail</code> та виведіть його.</p>
+    `,
+    answer: String.raw`var email = "  USER@EXAMPLE.COM  ";
+var normalizedEmail = email.Trim().ToLower();
+Console.WriteLine(normalizedEmail);`,
+    output: `user@example.com`
+},
+
+{
+    title: "C#: Ланцюжки викликів методів",
+    description: `
+        <h2>Що таке ланцюжок викликів?</h2>
+        <p>Ланцюжок викликів — це спосіб викликати кілька методів один за одним. Результат одного методу одразу передається наступному методу.</p>
+        <p>Це дозволяє виконати кілька перетворень над рядком в одному виразі, не створюючи окрему змінну для кожного кроку.</p>
+
+        <h2>Знайомимося з методами</h2>
+
+        <h3>1. Substring()</h3>
+        <p>Метод <code>Substring()</code> дозволяє отримати частину рядка. Він не змінює початковий рядок, а повертає новий рядок із вибраними символами.</p>
+
+        <p>У C# індексація символів починається з <code>0</code>, а не з <code>1</code>.</p>
+
+        <p>Наприклад, маємо слово <code>Coding</code>:</p>
+        <pre><code>Символ:  C  o  d  i  n  g
+Індекс:  0  1  2  3  4  5</code></pre>
+
+        <p>Метод <code>Substring()</code> можна використовувати двома способами:</p>
+
+        <p><strong>Substring(startIndex)</strong> — отримує частину рядка, починаючи з вказаного індексу й до кінця рядка.</p>
+        <pre><code>"Coding".Substring(2)</code></pre>
+        <p>Результат: <code>ding</code></p>
+        <p>Ми починаємо з індексу <code>2</code>, тобто з літери <code>d</code>, і отримуємо всі символи до кінця слова.</p>
+
+        <p><strong>Substring(startIndex, length)</strong> — отримує частину рядка, починаючи з вказаного індексу, та повертає задану кількість символів.</p>
+        <pre><code>"Coding".Substring(0, 1)</code></pre>
+        <p>Результат: <code>C</code></p>
+        <p>Ми починаємо з індексу <code>0</code> і беремо лише <code>1</code> символ. Тому отримуємо першу літеру слова.</p>
+
+        <h3>2. ToUpper()</h3>
+        <p>Метод <code>ToUpper()</code> перетворює всі літери рядка на великі (верхній регістр).</p>
+        <pre><code>"hello".ToUpper()</code></pre>
+        <p>Результат: <code>HELLO</code></p>
+
+        <h3>3. ToLower()</h3>
+        <p>Метод <code>ToLower()</code> перетворює всі літери рядка на малі (нижній регістр).</p>
+        <pre><code>"WORLD".ToLower()</code></pre>
+        <p>Результат: <code>world</code></p>
+
+        <h2>Як працює ланцюжок викликів?</h2>
+        <p>Розглянемо приклад із словом <code>jAvA</code>. Нам потрібно зробити першу літеру великою, а всі інші — малими.</p>
+
+        <p>Спочатку отримуємо першу літеру:</p>
+        <pre><code>"jAvA".Substring(0, 1)</code></pre>
+        <p>Результат: <code>j</code></p>
+
+        <p>Потім перетворюємо її на велику:</p>
+        <pre><code>"j".ToUpper()</code></pre>
+        <p>Результат: <code>J</code></p>
+
+        <p>Тепер отримуємо всі літери, починаючи з другої:</p>
+        <pre><code>"jAvA".Substring(1)</code></pre>
+        <p>Результат: <code>AvA</code></p>
+
+        <p>Перетворюємо їх на малі:</p>
+        <pre><code>"AvA".ToLower()</code></pre>
+        <p>Результат: <code>ava</code></p>
+
+        <p>Об'єднуємо першу велику літеру та решту малих букв за допомогою оператора <code>+</code>:</p>
+        <pre><code>"J" + "ava"</code></pre>
+        <p>Результат: <code>Java</code></p>
+
+        <h3>Приклад виконання коду</h3>
+        <p>Усі ці дії можна об'єднати в один вираз, використовуючи ланцюжок викликів методів:</p>
+        <pre><code>string word = "jAvA";
+
+string result = word.Substring(0, 1).ToUpper() + word.Substring(1).ToLower();
+
+Console.WriteLine(result);</code></pre>
+
+        <p><strong>Результат виконання:</strong></p>
+        <pre><code>Java</code></pre>
+
+        <h3>Як виконується цей код?</h3>
+        <ol>
+            <li><code>word.Substring(0, 1)</code> — отримує першу букву та повертає <code>j</code>.</li>
+            <li><code>.ToUpper()</code> — перетворює її на велику букву <code>J</code>.</li>
+            <li><code>word.Substring(1)</code> — отримує всі символи, починаючи з другого, та повертає <code>AvA</code>.</li>
+            <li><code>.ToLower()</code> — перетворює їх на малі букви <code>ava</code>.</li>
+            <li><code>+</code> — об'єднує обидві частини в один рядок <code>Java</code>.</li>
+        </ol>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>name</code> зі значенням <code>hOdOr</code>.</p>
+
+        <p>Використовуючи ланцюжок викликів методів, перетворіть ім'я так, щоб:</p>
+        <ul>
+            <li>перша літера була великою;</li>
+            <li>всі наступні літери були малими.</li>
+        </ul>
+
+        <p>Для виконання завдання використайте методи <code>Substring()</code>, <code>ToUpper()</code> та <code>ToLower()</code>, а також оператор <code>+</code>, щоб об'єднати частини рядка.</p>
+
+        <p>Збережіть отриманий результат у змінну <code>formattedName</code> та виведіть його в консоль за допомогою <code>Console.WriteLine()</code>.</p>
+
+        <h3>Підказка</h3>
+        <p>Розділіть ім'я на дві частини: першу літеру та всі інші. Для першої частини використайте <code>Substring(0, 1)</code>, а для другої — <code>Substring(1)</code>. Застосуйте до кожної частини потрібний метод зміни регістру, а потім об'єднайте їх.</p>
+    `,
+    answer: String.raw`var name = "hOdOr";
+var formattedName = name.Substring(0, 1).ToUpper() + name.Substring(1).ToLower();
+Console.WriteLine(formattedName);`,
+    output: `Hodor`
+},
+{
+    title: "C#: Детермінованість",
+    description: `
+        <p>Метод називають <strong>детермінованим</strong>, якщо за однакових аргументів він завжди повертає однаковий результат. Наприклад, <code>"hodor".ToUpper()</code> завжди поверне <code>"HODOR"</code>.</p>
+        <p>Не всі методи детерміновані. Генератор випадкових чисел може повертати різні результати під час різних викликів. У цьому тренажері для цього доступний метод <code>Functions.RandomDouble()</code>, який повертає число від 0 до 1.</p>
+        <pre><code>var randomNumber = (int)(Functions.RandomDouble() * 10);
+Console.WriteLine(randomNumber);</code></pre>
+        <p>Множення на 10 і перетворення на <code>int</code> дають ціле число від 0 до 9.</p>
+        <h2>Завдання</h2>
+        <p>За допомогою одного виклику <code>Functions.RandomDouble()</code> згенеруйте ціле число від 0 до 9 та виведіть його. Виконайте множення на 10 і перетворення типу безпосередньо у виразі.</p>
+    `,
+    answer: String.raw`var randomNumber = (int)(Functions.RandomDouble() * 10);
+Console.WriteLine(randomNumber);`,
+    output: `Випадкове ціле число від 0 до 9`
+},
+{
+    title: "C#: Побічні ефекти",
+    description: `
+        <p><strong>Побічний ефект</strong> — це зміна стану зовнішнього середовища під час виконання методу. Наприклад, <code>Console.WriteLine()</code> виводить текст на екран. Це побічний ефект, навіть якщо головна мета виклику — показати повідомлення.</p>
+        <p>Повернення значення та побічний ефект — різні речі. Метод може повертати дані, змінювати зовнішній стан або робити і те, й інше.</p>
+        <pre><code>var message = File.ReadAllText("message-from-stark.txt");
+Console.WriteLine(message);</code></pre>
+        <p><code>File.ReadAllText()</code> читає вміст файлу та повертає його як рядок. Саме читання файлу взаємодіє із зовнішнім середовищем.</p>
+        <h2>Завдання</h2>
+        <p>Прочитайте весь текст із файлу <code>message-from-stark.txt</code> за допомогою <code>File.ReadAllText()</code>, збережіть його у змінній <code>message</code> та виведіть на екран.</p>
+        <h2>Перевірте себе</h2>
+        <p>Чи можна визначити всі побічні ефекти методу, знаючи лише значення, яке він повертає? Подумайте, перш ніж переходити далі.</p>
+    `,
+    answer: String.raw`var message = File.ReadAllText("message-from-stark.txt");
+Console.WriteLine(message);`,
+    output: `Вміст файлу message-from-stark.txt`
+},
+{
+    title: "C#: Стандартна бібліотека",
+    description: `
+        <p>У C# є велика <strong>стандартна бібліотека</strong> — набір готових типів і методів для типових завдань. Наприклад, клас <code>string</code> має методи для пошуку, заміни та вставлення фрагментів тексту.</p>
+        <p>Метод <code>Insert()</code> повертає новий рядок, у який вставлено вказаний текст у заданій позиції:</p>
+        <pre><code>var title = "War of the Kings";
+var result = title.Insert(7, "Five ");
+Console.WriteLine(result);</code></pre>
+        <p>Щоб знайти потрібний метод і його параметри, користуйтеся документацією .NET.</p>
+        <h2>Завдання</h2>
+        <p>Створіть рядок <code>title</code> зі значенням <code>War of the Kings</code>. За допомогою методу <code>Insert()</code> вставте слово <code>Five</code> так, щоб отримати:</p>
+        <pre><code>War of the Five Kings</code></pre>
+        <p>Збережіть результат у змінній <code>result</code> та виведіть його.</p>
+    `,
+    answer: String.raw`var title = "War of the Kings";
+var result = title.Insert(7, "Five ");
+Console.WriteLine(result);`,
+    output: `War of the Five Kings`
+},
+
+{
+    title: "C#: Які бувають методи",
+    description: `
+        <h2>Які бувають методи?</h2>
+        <p>У C# методи можна поділити на два основні типи: <strong>методи екземпляра</strong> та <strong>статичні методи</strong>.</p>
+
+        <h3>1. Методи екземпляра</h3>
+        <p>Методи екземпляра викликаються для конкретного об'єкта. Це означає, що спочатку потрібно мати об'єкт, а потім викликати його метод.</p>
+
+        <p>Наприклад, змінна <code>name</code> містить рядок <code>HODOR</code>. За допомогою методу <code>ToLower()</code> можна перетворити всі літери на малі:</p>
+
+        <pre><code>var name = "HODOR";
+Console.WriteLine(name.ToLower());</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>hodor</code></pre>
+
+        <p>У цьому прикладі <code>ToLower()</code> є методом екземпляра, тому що ми викликаємо його для конкретного рядка — змінної <code>name</code>.</p>
+
+        <h3>2. Статичні методи</h3>
+        <p>Статичні методи належать самому типу, а не конкретному об'єкту. Тому для їх виклику не потрібно створювати екземпляр класу.</p>
+
+        <p>Статичний метод викликають через назву типу, після якої ставлять крапку та назву методу.</p>
+
+        <p>Наприклад:</p>
+        <pre><code>Console.WriteLine("Hello!");
+Math.Sqrt(25);
+File.ReadAllText("file.txt");</code></pre>
+
+        <p>Тут:</p>
+        <ul>
+            <li><code>Console.WriteLine()</code> — виводить інформацію в консоль.</li>
+            <li><code>Math.Sqrt()</code> — обчислює квадратний корінь числа.</li>
+            <li><code>File.ReadAllText()</code> — читає весь текст із файлу.</li>
+        </ul>
+
+        <p>Зверни увагу: у цих прикладах методи викликаються через назву типу (<code>Console</code>, <code>Math</code>, <code>File</code>), а не через змінну з об'єктом.</p>
+
+        <h2>Змінювання рядків за допомогою методів</h2>
+        <p>Методи екземпляра рядків дозволяють не лише змінювати регістр букв, а й додавати, видаляти або замінювати символи.</p>
+
+        <p>Розглянемо два корисні методи, які знадобляться для роботи із завданням.</p>
+
+        <h3>1. Insert()</h3>
+        <p>Метод <code>Insert()</code> вставляє новий текст у рядок у вказаній позиції.</p>
+
+        <p>Він приймає два аргументи:</p>
+        <ul>
+            <li><code>startIndex</code> — позиція, у яку потрібно вставити текст.</li>
+            <li><code>value</code> — текст, який потрібно вставити.</li>
+        </ul>
+
+        <p>Наприклад, маємо рядок <code>Smile</code>:</p>
+        <pre><code>var word = "Smile";
+var result = word.Insert(0, "Hi ");</code></pre>
+
+        <p>Результат: <code>Hi Smile</code></p>
+
+        <p>Ми вставили текст <code>Hi </code> на позицію <code>0</code>, тобто на початок рядка.</p>
+
+        <h3>2. Replace()</h3>
+        <p>Метод <code>Replace()</code> замінює всі входження одного символу або тексту на інший.</p>
+
+        <p>Він приймає два аргументи:</p>
+        <ul>
+            <li>перший — символ або текст, який потрібно знайти;</li>
+            <li>другий — символ або текст, на який потрібно замінити знайдене.</li>
+        </ul>
+
+        <p>Наприклад:</p>
+        <pre><code>var word = "banana";
+var result = word.Replace("a", "o");</code></pre>
+
+        <p>Результат: <code>bonono</code></p>
+
+        <p>Усі літери <code>a</code> були замінені на <code>o</code>.</p>
+
+        <h2>Як працює ланцюжок викликів?</h2>
+        <p>Оскільки методи рядків повертають нові рядки, результат одного методу можна одразу передати наступному.</p>
+
+        <p>Розглянемо приклад. Маємо рядок <code>:(</code>. Нам потрібно додати на початок символ <code>*</code>, а відкривальну дужку замінити на закривальну.</p>
+
+        <p>Спочатку вставимо символ на початок рядка:</p>
+        <pre><code>":(".Insert(0, "*")</code></pre>
+        <p>Результат: <code>*:(</code></p>
+
+        <p>Тепер замінимо відкривальну дужку на закривальну за допомогою <code>Replace()</code>:</p>
+        <pre><code>"*:(".Replace("(", ")")</code></pre>
+        <p>Результат: <code>*:)</code></p>
+
+        <h3>Приклад виконання коду</h3>
+        <p>Обидві операції можна об'єднати в один ланцюжок викликів:</p>
+
+        <pre><code>var smile = ":(";
+var result = smile.Insert(0, "*").Replace("(", ")");
+
+Console.WriteLine(result);</code></pre>
+
+        <p><strong>Результат виконання:</strong></p>
+        <pre><code>*:)</code></pre>
+
+        <h3>Як виконується цей код?</h3>
+        <ol>
+            <li><code>smile.Insert(0, "*")</code> — вставляє символ <code>*</code> на початок рядка. Отримуємо <code>*:(</code>.</li>
+            <li><code>.Replace("(", ")")</code> — замінює відкривальну дужку на закривальну. Отримуємо <code>*:)</code>.</li>
+            <li><code>Console.WriteLine(result)</code> — виводить отриманий рядок у консоль.</li>
+        </ol>
+
+        <h2>Завдання</h2>
+        <p>Створіть змінну <code>emoji</code> зі значенням <code>- (</code> (без пробілу між символами: <code>-(</code>).</p>
+
+        <p>За допомогою ланцюжка викликів методів перетворіть цей рядок так, щоб отримати <code>:-)</code>.</p>
+
+        <p>Для цього потрібно:</p>
+        <ul>
+            <li>додати двокрапку <code>:</code> на початок рядка;</li>
+            <li>замінити відкривальну дужку <code>(</code> на закривальну <code>)</code>.</li>
+        </ul>
+
+        <p>Використайте методи <code>Insert()</code> та <code>Replace()</code>, об'єднавши їх у ланцюжок викликів.</p>
+
+        <p>Збережіть отриманий результат у змінну <code>emoji</code> та виведіть його за допомогою <code>Console.WriteLine()</code>.</p>
+
+        <h3>Підказка</h3>
+        <p>Метод <code>Insert()</code> дозволяє додати текст на початок рядка, якщо вказати позицію <code>0</code>. Метод <code>Replace()</code> допоможе замінити один символ на інший.</p>
+    `,
+    answer: String.raw`var emoji = "-(";
+emoji = emoji.Insert(0, ":").Replace("(", ")");
+Console.WriteLine(emoji);`,
+    output: `:-)`
+}
+
+,
+
+{
+    title: "C#: Створення (визначення) методу",
+    description: `
+        <h2>Що таке метод?</h2>
+        <p><strong>Метод</strong> — це блок коду, який об'єднує кілька інструкцій в одну дію. Завдяки методам можна приховати складну логіку за простим викликом.</p>
+
+        <p>Наприклад, щоб вивести текст у консоль, використовують метод <code>WriteLine()</code>:</p>
+
+        <pre><code>Console.WriteLine("Hello");</code></pre>
+
+        <p><code>Console</code> — це клас, який містить інструменти для роботи з консоллю, а <code>WriteLine()</code> — метод, який виводить текст на екран.</p>
+
+        <h2>Оголошення класу</h2>
+        <p>Перш ніж створити метод, потрібно розуміти, де він розміщується. У C# методи можна оголошувати всередині класів.</p>
+
+        <p>Клас — це своєрідний контейнер, усередині якого розміщуються методи та інші елементи програми.</p>
+
+        <p>Щоб оголосити клас, використовують ключове слово <code>class</code>, після якого вказують його назву.</p>
+
+        <pre><code>class App
+{
+    // Тут розміщуються методи класу
+}</code></pre>
+
+        <p>У цьому прикладі:</p>
+        <ul>
+            <li><code>class</code> — ключове слово для створення класу.</li>
+            <li><code>App</code> — назва класу.</li>
+            <li><code>{ }</code> — фігурні дужки, усередині яких розміщується вміст класу.</li>
+        </ul>
+
+        <h2>Визначення методу</h2>
+        <p>Метод визначається всередині класу. Для його створення потрібно вказати модифікатори доступу, тип повернення, назву методу та круглі дужки.</p>
+
+        <p>Розглянемо приклад:</p>
+
+        <pre><code>class App
+{
+    public static void ShowMessage()
+    {
+        Console.WriteLine("Welcome!");
+    }
+}</code></pre>
+
+        <p>Розберімо кожну частину визначення методу окремо.</p>
+
+        <h3>1. public</h3>
+        <p><code>public</code> — модифікатор доступу. Він означає, що метод доступний ззовні класу.</p>
+
+        <h3>2. static</h3>
+        <p><code>static</code> означає, що метод належить самому класу. Його можна викликати без створення об'єкта цього класу.</p>
+
+        <h3>3. void</h3>
+        <p><code>void</code> вказує, що метод нічого не повертає. Він може виконувати дії, наприклад виводити текст на екран, але не повертає результат через <code>return</code>.</p>
+
+        <h3>4. ShowMessage()</h3>
+        <p><code>ShowMessage</code> — назва методу. Назви методів зазвичай починаються з великої літери та дієслова, яке описує їхню дію.</p>
+
+        <p>Наприклад:</p>
+        <ul>
+            <li><code>ShowMessage()</code> — показати повідомлення.</li>
+            <li><code>PrintName()</code> — вивести ім'я.</li>
+            <li><code>BuildReport()</code> — створити звіт.</li>
+        </ul>
+
+        <h3>5. Тіло методу</h3>
+        <p>Тіло методу — це код між фігурними дужками <code>{ }</code>. Саме тут записують інструкції, які повинні виконуватися під час виклику методу.</p>
+
+        <pre><code>{
+    Console.WriteLine("Welcome!");
+}</code></pre>
+
+        <p>У нашому прикладі тіло методу містить одну інструкцію, яка виводить текст <code>Welcome!</code> у консоль.</p>
+
+        <h2>Виклик методу</h2>
+        <p>Оскільки метод має модифікатор <code>static</code>, його можна викликати через назву класу, крапку та назву методу.</p>
+
+        <p>Наприклад:</p>
+        <pre><code>App.ShowMessage();</code></pre>
+
+        <p>Тут:</p>
+        <ul>
+            <li><code>App</code> — назва класу.</li>
+            <li><code>.</code> — оператор доступу до члена класу.</li>
+            <li><code>ShowMessage()</code> — метод, який потрібно викликати.</li>
+        </ul>
+
+        <p>Після виклику виконується код, розміщений усередині тіла методу.</p>
+
+        <h2>Як виглядає повна структура?</h2>
+        <p>Поєднаємо всі частини в одному прикладі:</p>
+
+        <pre><code>class App
+{
+    public static void ShowMessage()
+    {
+        Console.WriteLine("Welcome!");
+    }
+}</code></pre>
+
+        <p>У цьому прикладі ми створили клас <code>App</code> і оголосили всередині нього публічний статичний метод <code>ShowMessage()</code>, який виводить повідомлення в консоль.</p>
+    <h3>Чим Main() відрізняється від власних методів?</h3>
+<ul>
+    <li><code>Main()</code> — спеціальна назва методу, яку середовище C# розпізнає як точку входу в програму.</li>
+    <li><code>PrintMotto()</code> — назва, яку програміст придумав самостійно.</li>
+    <li>Коли програма запускається, виконується <code>Main()</code>, а вже він викликає <code>PrintMotto()</code>.</li>
+</ul>
+
+<p><strong>Важливо:</strong> <code>Main()</code> — не назва, яку потрібно використовувати для кожного методу. Для власних методів ми обираємо назви самі: <code>PrintName()</code>, <code>ShowMessage()</code>, <code>CalculateSum()</code> тощо.</p>
+
+        <h2>Завдання</h2>
+        <p>Створіть клас <code>App</code> зі статичним публічним методом <code>PrintMotto()</code>.</p>
+
+        <p>Метод має виводити на екран фразу:</p>
+
+        <pre><code>Winter is coming</code></pre>
+
+        <p>Для цього:</p>
+        <ul>
+            <li>оголосіть клас за допомогою ключового слова <code>class</code>;</li>
+            <li>усередині класу створіть метод <code>PrintMotto()</code>;</li>
+            <li>використайте модифікатори <code>public static</code>;</li>
+            <li>вкажіть тип повернення <code>void</code>;</li>
+            <li>у тілі методу використайте <code>Console.WriteLine()</code>, щоб вивести потрібну фразу.</li>
+        </ul>
+
+        <p><strong>Важливо:</strong> самостійно викликати метод не потрібно. Його викличуть автоматизовані тести.</p>
+    `,
+    answer: String.raw`class App
+{
+    public static void PrintMotto()
+    {
+        Console.WriteLine("Winter is coming");
+    }
+}`,
+    output: `Winter is coming`
+}
+,
+
+{
+  title: "C#: Повернення значень",
+  description: `
+<h3>Що означає повернути значення з методу?</h3>
+
+Методи можуть не лише виконувати команди, наприклад виводити текст на екран, а й повертати результат своєї роботи.
+
+Для цього в C# використовують команду <code>return</code>.
+
+Коли метод повертає значення, ми можемо зберегти його у змінну, використати в обчисленнях або передати іншому методу.
+
+<h3>Навіщо потрібен return, якщо є Console.WriteLine()?</h3>
+
+На перший погляд може здатися, що <code>return</code> не дуже потрібен. Адже ми вже вміємо виводити будь-які результати через <code>Console.WriteLine()</code>.
+
+Але між цими командами є важлива різниця:
+
+<ul>
+    <li><code>Console.WriteLine()</code> — показує інформацію людині на екрані.</li>
+    <li><code>return</code> — передає результат роботи методу назад у програму, щоб інші частини коду могли його використати.</li>
+</ul>
+
+Розглянемо простий приклад.
+
+Уявімо, що нам потрібно обчислити суму двох чисел, а потім помножити отриманий результат на 2.
+
+<h4>Варіант 1. Використовуємо Console.WriteLine()</h4>
+
+<pre><code>public static void CalculateSum()
+{
+    Console.WriteLine(5 + 3);
+}</code></pre>
+
+Цей метод обчислить суму та покаже <code>8</code> на екрані.
+
+Але число <code>8</code> просто виведене на екран. Метод не повернув його програмі, тому ми не можемо безпосередньо використати результат для наступного обчислення.
+
+<h4>Варіант 2. Використовуємо return</h4>
+
+<pre><code>public static int CalculateSum()
+{
+    return 5 + 3;
+}</code></pre>
+
+Тепер метод не виводить результат на екран, а повертає число <code>8</code> назад у програму.
+
+Ми можемо зберегти його у змінну та продовжити роботу:
+
+<pre><code>var result = CalculateSum();
+
+Console.WriteLine(result * 2);</code></pre>
+
+Що відбувається?
+
+<ol>
+    <li>Викликаємо метод <code>CalculateSum()</code>.</li>
+    <li>Метод обчислює <code>5 + 3</code> і повертає число <code>8</code>.</li>
+    <li>Це число зберігається у змінній <code>result</code>.</li>
+    <li>Ми використовуємо його для наступного обчислення: <code>8 * 2</code>.</li>
+    <li>На екран виводиться <code>16</code>.</li>
+</ol>
+
+Бачиш різницю? Завдяки <code>return</code> результат методу можна використовувати в інших частинах програми, а не просто показувати на екрані.
+
+<h4>Де це знадобиться надалі?</h4>
+
+Уяви, що програма стає складнішою. Наприклад:
+
+<ul>
+    <li>один метод обчислює ціну товару;</li>
+    <li>інший отримує цю ціну та розраховує знижку;</li>
+    <li>ще один використовує результат, щоб сформувати підсумкову суму замовлення.</li>
+</ul>
+
+Кожен метод виконує свою окрему роботу та передає результат наступному.
+
+Саме для цього й потрібен <code>return</code>: він дозволяє методам обмінюватися результатами своєї роботи.
+
+<p><strong>Запам'ятай:</strong> <code>Console.WriteLine()</code> потрібен, щоб показати результат людині, а <code>return</code> — щоб передати результат програмі для подальшого використання.</p>
+
+<h3>Як працює return?</h3>
+
+Подивімося на цей метод:
+
+<pre><code>public static int GetNumber()
+{
+    return 10;
+}</code></pre>
+
+Тут є три важливі частини:
+
+<ul>
+    <li><code>int</code> — тип значення, яке метод повертає. У цьому випадку це ціле число.</li>
+    <li><code>return</code> — команда, яка повертає результат.</li>
+    <li><code>10</code> — саме значення, яке метод передає назад у програму.</li>
+</ul>
+
+Зверни увагу: замість <code>void</code> ми вказали <code>int</code>. Це означає, що метод повинен повернути ціле число.
+
+Тип методу залежить від того, яке значення він повертає. Наприклад, <code>string</code> — для тексту, <code>int</code> — для цілих чисел, <code>double</code> — для чисел із дробовою частиною.
+
+Команда <code>return</code> також завершує виконання методу. Команди, написані після неї в тому самому блоці коду, вже не виконаються.
+
+<h3>Приклад</h3>
+
+Створимо метод, який повертає кількість символів у слові:
+
+<pre><code>public static int GetWordLength()
+{
+    string word = "Programming";
+    return word.Length;
+}</code></pre>
+
+Властивість <code>Length</code> отримує кількість символів у рядку. Метод поверне число <code>11</code>.
+
+Ми можемо отримати це значення та вивести його:
+
+<pre><code>var length = GetWordLength();
+Console.WriteLine(length);</code></pre>
+
+Результат:
+
+<pre><code>11</code></pre>
+
+<h3>Приклад</h3>
+
+Створимо метод <code>CalculateSum()</code>, який повертає суму двох чисел:
+
+<pre><code>public static int CalculateSum()
+{
+    return 7 + 4;
+}</code></pre>
+
+Метод повертає число <code>11</code>. Ми можемо зберегти його у змінну та використати далі:
+
+<pre><code>var result = CalculateSum();
+
+Console.WriteLine(result * 2);</code></pre>
+
+Результат:
+
+<pre><code>22</code></pre>
+
+Зверни увагу: метод <code>CalculateSum()</code> не виводить результат самостійно. Він повертає число, а ми вже вирішуємо, що з ним робити.
+
+<h3>Завдання</h3>
+
+Створи клас <code>App</code> та оголоси в ньому публічний статичний метод <code>GetDouble()</code>.
+
+Метод має повернути число <code>12</code>, помножене на <code>2</code>.
+
+Для цього:
+<ol>
+    <li>Використай команду <code>return</code>.</li>
+    <li>Поверни результат множення <code>12 * 2</code>.</li>
+</ol>
+
+**Важливо:** метод має повернути результат, а не вивести його через <code>Console.WriteLine()</code>. Не потрібно самостійно викликати метод — автоматичні тести зроблять це за тебе.
+`,
+  answer: String.raw`class App
+{
+    public static int GetDouble()
+    {
+        return 12 * 2;
+    }
+}`,
+  output: `24`
+},
+{
+  title: "C#: Визначення методів із параметрами",
+  description: `
+<h3>Що таке параметри методу?</h3>
+
+Метод може отримувати дані, з якими йому потрібно працювати. Для цього використовують <strong>параметри</strong> — змінні, які приймають передані значення. Самі значення, які передають під час виклику методу, називаються <strong>аргументами</strong>.
+
+Розглянемо приклад:
+
+<pre><code>public static string Greet(string name)
+{
+    return "Привіт, " + name + "!";
+}</code></pre>
+
+Тут є три важливі речі:
+
+<ul>
+    <li><code>Greet</code> — назва методу. Її програміст придумує сам. Можна назвати метод <code>Welcome</code>, <code>SayHello</code>, <code>BuildMessage</code> або будь-як інакше.</li>
+    <li><code>name</code> — параметр методу, тобто змінна, у яку потрапляє передане ім'я. Її також можна назвати по-іншому, наприклад <code>username</code>.</li>
+    <li><code>string</code> — тип параметра. Він означає, що метод очікує отримати текст.</li>
+</ul>
+
+Запис <code>(string name)</code> означає, що метод приймає один текстовий параметр із назвою <code>name</code>.
+
+Коли викликаємо метод <code>Greet("Олена")</code>, значення <code>"Олена"</code> передається в параметр <code>name</code>. Усередині методу змінна <code>name</code> тепер містить текст <code>"Олена"</code>.
+
+<h3>Як отримати дані від користувача?</h3>
+
+У попередньому прикладі ім'я було передане вручну. Але в реальній програмі користувач може самостійно ввести своє ім'я.
+
+Для цього використовують команду <code>Console.ReadLine()</code> — вона зчитує текст, який користувач вводить із клавіатури.
+
+Розглянемо повну програму:
+
+<pre><code>class App
+{
+    public static string Greet(string name)
+    {
+        return "Привіт, " + name + "! Раді бачити тебе.";
+    }
+
+    public static void Main()
+    {
+        Console.WriteLine("Як тебе звати?");
+        var username = Console.ReadLine();
+
+        var message = Greet(username);
+        Console.WriteLine(message);
+    }
+}</code></pre>
+
+<h3>Як це працює?</h3>
+
+<ol>
+    <li><code>Console.WriteLine()</code> показує запитання «Як тебе звати?» на екрані.</li>
+    <li><code>Console.ReadLine()</code> отримує текст, який користувач вводить, і зберігає його у змінну <code>username</code>.</li>
+    <li><code>Greet(username)</code> передає введене ім'я в метод <code>Greet()</code>.</li>
+    <li>Параметр <code>name</code> отримує це ім'я.</li>
+    <li><code>return</code> повертає сформоване привітання.</li>
+    <li><code>Console.WriteLine(message)</code> виводить готове повідомлення на екран.</li>
+</ol>
+
+Наприклад, якщо користувач введе <code>Олександр</code>, програма виведе:
+
+<pre><code>Як тебе звати?
+Олександр
+Привіт, Олександр! Раді бачити тебе.</code></pre>
+
+<h3>Навіщо це потрібно?</h3>
+
+Завдяки параметрам один метод може працювати з різними даними. Наприклад, у програмі реєстрації можна отримати ім'я користувача, передати його методу та сформувати персональне привітання. Такий самий підхід використовують для обробки замовлень, розрахунку цін, створення повідомлень та багатьох інших завдань.
+
+Не потрібно створювати окремий метод для кожного користувача — достатньо передати потрібне значення.
+
+<h3>Завдання</h3>
+
+Створи клас <code>App</code> та оголоси в ньому публічний статичний метод <code>BuildWelcomeMessage()</code>.
+
+Метод має приймати ім'я користувача типу <code>string</code> та повертати повідомлення у форматі:
+
+<code>"Ласкаво просимо, [ім'я]! Ви успішно увійшли."</code>
+
+Наприклад, якщо передати методу ім'я <code>Марія</code>, він має повернути:
+
+<pre><code>Ласкаво просимо, Марія! Ви успішно увійшли.</code></pre>
+
+Використай параметр для отримання імені та <code>return</code> для повернення готового повідомлення.
+
+<strong>Важливо:</strong> у цьому завданні потрібно реалізувати лише метод <code>BuildWelcomeMessage()</code>. Не потрібно писати <code>Main()</code>, запитувати ім'я через <code>Console.ReadLine()</code> або викликати метод самостійно — автоматичні тести передадуть ім'я та перевірять результат.
+`,
+  answer: String.raw`class App
+{
+    public static string BuildWelcomeMessage(string name)
+    {
+        return "Ласкаво просимо, " + name + "! Ви успішно увійшли.";
+    }
+}`,
+  output: `Метод повертає персональне повідомлення з переданим ім'ям користувача.`
+},
+{
+    title: "C#: Методи з параметрами за замовчуванням",
+    description: `
+        <p>Іноді під час виклику методу деякі параметри зазвичай мають одне й те саме значення. У C# можна задати <strong>значення параметра за замовчуванням</strong>. Тоді аргумент можна не передавати.</p>
+        <pre><code>class North
+{
+    public static string PickName(string name, string surname = "Snow")
+    {
+        return $"{name} {surname}";
+    }
+}
+
+North.PickName("Bran", "Stark"); // "Bran Stark"
+North.PickName("John"); // "John Snow"</code></pre>
+        <p>Параметр <code>surname</code> має значення за замовчуванням <code>"Snow"</code>. Якщо аргумент для нього не передати, використається це значення.</p>
+        <p>Параметри зі значеннями за замовчуванням мають стояти після обов'язкових параметрів. Наприклад, оголошення <code>PickName(string name = "Bran", string surname)</code> є помилковим.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте статичний метод <code>Truncate()</code> у класі <code>App</code>. Як і в попередньому рівні, він має обрізати рядок і додавати три крапки. Але тепер другий параметр має бути необов'язковим і мати значення за замовчуванням <code>10</code>.</p>
+        <pre><code>App.Truncate("Три закона робототехники придумали кожаные мешки", 17);
+// "Три закона робот..."
+
+App.Truncate("Три закона робототехники придумали кожаные мешки");
+// "Три закона..."</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string Truncate(string text, int length = 10)
+    {
+        return text.Substring(0, length) + "...";
+    }
+}`,
+    output: `Три закона...`
+}
+
+
+,
+{
+    title: "C#: Логічний тип",
+    description: `
+        <p>Операції порівняння перевіряють відношення між значеннями та повертають логічний тип <code>bool</code>. Він має лише два значення: <code>true</code> (істина) і <code>false</code> (хиба).</p>
+        <p>У C# доступні оператори порівняння: <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code> та <code>!=</code>. Зверніть увагу: <code>=</code> присвоює значення, а <code>==</code> порівнює.</p>
+        <pre><code>var result = 5 > 4;
+Console.WriteLine(result); // true</code></pre>
+        <p>Методи, що повертають <code>bool</code>, часто відповідають на запитання та називаються предикатами.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте статичний метод <code>IsPensioner()</code> у класі <code>App</code>. Він приймає вік людини та повертає <code>true</code>, якщо людині 60 років або більше, інакше — <code>false</code>.</p>
+        <pre><code>App.IsPensioner(75); // true
+App.IsPensioner(18); // false</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsPensioner(int age)
+    {
+        return age >= 60;
+    }
+}`,
+    output: `true
+false`
+},
+{
+    title: "C#: Предикати",
+    description: `
+        <p><strong>Предикати</strong> — це методи, які відповідають на певне запитання та завжди повертають логічне значення <code>true</code> або <code>false</code>. Отже, тип результату такого методу — <code>bool</code>.</p>
+        <p>Назви предикатів зазвичай починаються з <code>Is</code>, <code>Has</code> або <code>Can</code>.</p>
+        <pre><code>public static bool IsCastle(string building)
+{
+    return building == "Castle";
+}
+
+App.IsCastle("Sea"); // false</code></pre>
+        <p>Назва методу має підказувати, на яке запитання він відповідає.</p>
+        <h2>Завдання</h2>
+        <p>Напишіть статичний метод <code>IsMister()</code> у класі <code>App</code>. Він приймає рядок і перевіряє, чи дорівнює він точно <code>"Mister"</code>.</p>
+        <pre><code>App.IsMister("Mister"); // true
+App.IsMister("Miss");   // false</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsMister(string text)
+    {
+        return text == "Mister";
+    }
+}`,
+    output: `true
+false`
+},
+{
+    title: "C#: Комбінування операцій і методів",
+    description: `
+        <p>Оскільки логічні операції є виразами, їх можна поєднувати з арифметичними операціями та викликами методів.</p>
+        <p>Оператор <code>%</code> обчислює залишок від ділення. Наприклад, якщо число ділиться на 2 без залишку, воно парне.</p>
+        <pre><code>public static bool IsEven(int number)
+{
+    return number % 2 == 0;
+}</code></pre>
+        <p>Спочатку обчислюється залишок <code>number % 2</code>, а потім він порівнюється з нулем.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>IsInternationalPhone()</code> у класі <code>App</code>. Він приймає номер телефону та повертає <code>true</code>, якщо рядок починається зі знака <code>+</code>.</p>
+        <pre><code>App.IsInternationalPhone("89602223423"); // false
+App.IsInternationalPhone("+79602223423"); // true</code></pre>
+        <p>Для перевірки першого символу можна використати індекс <code>0</code>.</p>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsInternationalPhone(string phone)
+    {
+        return phone[0] == '+';
+    }
+}`,
+    output: `false
+true`
+},
+{
+    title: "C#: Логічні оператори",
+    description: `
+        <p>Для побудови складених умов у C# використовують логічні оператори <code>&amp;&amp;</code> («І») та <code>||</code> («АБО»).</p>
+        <p><code>&amp;&amp;</code> повертає <code>true</code>, лише якщо обидві умови істинні. <code>||</code> повертає <code>true</code>, якщо істинна хоча б одна з умов.</p>
+        <pre><code>public static bool IsCorrectPassword(string password)
+{
+    var length = password.Length;
+    return length > 8 && length < 20;
+}</code></pre>
+        <p>Якщо в одному виразі є обидва оператори, використовуйте дужки, щоб явно показати порядок обчислення.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>IsLannisterSoldier()</code>. Солдат є Ланістером, якщо його обладунок червоний і щита немає, або якщо на щиті зображено лева.</p>
+        <p>Параметри: колір обладунку (<code>"red"</code> або інший рядок) і зображення на щиті (<code>"lion"</code> або <code>null</code>, якщо щита немає).</p>
+        <pre><code>App.IsLannisterSoldier("red", "lion"); // true
+App.IsLannisterSoldier("blue", null);  // false</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsLannisterSoldier(string armorColor, string shield)
+    {
+        return (armorColor == "red" && shield == null) || shield == "lion";
+    }
+}`,
+    output: `true
+false`
+},
+{
+    title: "C#: Заперечення",
+    description: `
+        <p>Оператор <code>!</code> виконує логічне <strong>заперечення</strong>: він змінює <code>true</code> на <code>false</code>, а <code>false</code> — на <code>true</code>.</p>
+        <pre><code>public static bool IsEven(int number)
+{
+    return number % 2 == 0;
+}
+
+!App.IsEven(10); // false</code></pre>
+        <p>Заперечення можна застосовувати до виклику методу або до цілого логічного виразу.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>IsNotLannisterSoldier()</code> у класі <code>App</code>. Він приймає колір обладунку та зображення на щиті. Вам уже доступний метод <code>IsLannisterSoldier()</code> з попереднього рівня. Скористайтеся ним і поверніть протилежний результат.</p>
+        <pre><code>App.IsNotLannisterSoldier("red", "lion"); // false
+App.IsNotLannisterSoldier("blue", null);  // true</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsNotLannisterSoldier(string armorColor, string shield)
+    {
+        return !IsLannisterSoldier(armorColor, shield);
+    }
+}`,
+    output: `false
+true`
+},
+{
+    title: "C#: Логічні оператори 2",
+    description: `
+        <p>Закріпимо логічні оператори на прикладі перевірки високосного року. Рік високосний, якщо він кратний 400 або одночасно кратний 4 і не кратний 100.</p>
+        <pre><code>public static bool IsLeapYear(int year)
+{
+    return year % 400 == 0 || (year % 4 == 0 && year % 100 != 0);
+}</code></pre>
+        <p>У першій частині перевіряється кратність 400. У другій — одночасно кратність 4 та некратність 100. Дужки допомагають явно показати зв'язок умов.</p>
+        <h2>Завдання</h2>
+        <p>Напишіть метод <code>IsNeutralSoldier()</code>, який приймає два рядки: колір обладунку та колір щита. Метод має повертати <code>true</code>, якщо обладунок <strong>не червоний</strong>, а щит <strong>чорний</strong>. В інших випадках поверніть <code>false</code>.</p>
+        <pre><code>App.IsNeutralSoldier("yellow", "black"); // true
+App.IsNeutralSoldier("red", "black");    // false
+App.IsNeutralSoldier("red", "red");      // false</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool IsNeutralSoldier(string armorColor, string shieldColor)
+    {
+        return armorColor != "red" && shieldColor == "black";
+    }
+}`,
+    output: `true
+false
+false`
+}
+,
+{
+    title: "C#: Умовна конструкція if",
+    description: `
+        <p>Умовні конструкції дають змогу виконувати різний код залежно від результату логічної перевірки. Наприклад, якщо на рахунку достатньо грошей, оплата покупки відбудеться автоматично. Якщо грошей не вистачає, операцію буде відхилено.</p>
+        <p>Розгляньмо метод, який визначає тип речення. Поки що він розрізняє звичайні та питальні речення:</p>
+        <pre><code>public static string GetTypeOfSentence(string sentence)
+{
+    if (sentence.EndsWith("?"))
+    {
+        return "question";
+    }
+
+    return "general";
+}</code></pre>
+        <p><code>if</code> — це конструкція, яка керує порядком виконання інструкцій. У круглих дужках записують логічний вираз, а у фігурних — блок коду. Він виконається лише тоді, коли умова істинна. Якщо умова хибна, блок пропускається, а метод продовжує виконання. У нашому прикладі <code>return "general";</code> повертає результат і завершує метод.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>GetSentenceTone()</code>, який приймає рядок і визначає тон речення. Якщо всі символи рядка записані у верхньому регістрі, поверніть <code>"scream"</code> (крик). В іншому випадку поверніть <code>"normal"</code> (звичайне речення).</p>
+        <pre><code>App.GetSentenceTone("Hello"); // "normal"
+App.GetSentenceTone("WOW");   // "scream"</code></pre>
+        <p>Алгоритм:</p>
+        <ol>
+            <li>Створіть рядок у верхньому регістрі на основі аргументу за допомогою методу <code>ToUpper()</code>.</li>
+            <li>Порівняйте отриманий рядок з початковим. Якщо вони рівні, аргумент уже записаний у верхньому регістрі — поверніть <code>"scream"</code>. Інакше поверніть <code>"normal"</code>.</li>
+        </ol>
+    `,
+    answer: String.raw`class App
+{
+    public static string GetSentenceTone(string sentence)
+    {
+        if (sentence.ToUpper() == sentence)
+        {
+            return "scream";
+        }
+
+        return "normal";
+    }
+}`,
+    output: `normal
+scream`
+},
+{
+    title: "C#: Конструкція if-else",
+    description: `
+        <p>Умовна конструкція <code>if</code> має різновиди. Один із них — <code>if-else</code>, де блок <code>else</code> виконується, якщо умова в <code>if</code> хибна.</p>
+        <pre><code>if (x > 5)
+{
+    // Умова істинна
+}
+else
+{
+    // Умова хибна
+}</code></pre>
+        <p>Така структура може стати в пригоді, коли потрібно вибрати одне з двох значень. Наприклад, якщо адреса електронної пошти порожня, можна встановити значення за замовчуванням, а якщо ні — очистити її від зайвих пробілів і привести до нижнього регістру.</p>
+        <pre><code>if (email.Equals(""))
+{
+    email = "support@hexlet.io";
+}
+else
+{
+    email = email.Trim().ToLower();
+}</code></pre>
+        <p>Якщо гілка <code>if</code> містить <code>return</code>, гілку <code>else</code> часто можна опустити: після повернення значення метод уже завершується.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>NormalizeUrl()</code>, який нормалізує адресу сайту та повертає її з префіксом <code>https://</code>.</p>
+        <p>На вхід може надійти адреса у форматі <code>АДРЕСА</code>, <code>http://АДРЕСА</code> або вже нормалізована <code>https://АДРЕСА</code>. Результат завжди має починатися з <code>https://</code>. Якщо адреса вже має цей префікс, змінювати її не потрібно.</p>
+        <pre><code>App.NormalizeUrl("https://ya.ru"); // "https://ya.ru"
+App.NormalizeUrl("google.com");    // "https://google.com"
+App.NormalizeUrl("http://ai.fi");  // "https://ai.fi"</code></pre>
+        <p>Скористайтеся методом <code>StartsWith()</code>, щоб перевірити початок рядка, і методом <code>Substring()</code>, щоб відкинути префікс <code>http://</code>.</p>
+    `,
+    answer: String.raw`class App
+{
+    public static string NormalizeUrl(string url)
+    {
+        if (url.StartsWith("https://"))
+        {
+            return url;
+        }
+
+        if (url.StartsWith("http://"))
+        {
+            url = url.Substring(7);
+        }
+
+        return "https://" + url;
+    }
+}`,
+    output: `https://ya.ru
+https://google.com
+https://ai.fi`
+},
+{
+    title: "C#: Конструкція else if",
+    description: `
+        <p>У повній формі умовна конструкція <code>if</code> може містити кілька додаткових перевірок за допомогою <code>else if</code>. Це зручно, коли потрібно вибрати один варіант із кількох взаємовиключних умов.</p>
+        <pre><code>if (/* перша умова */)
+{
+    // ...
+}
+else if (/* друга умова */)
+{
+    // ...
+}
+else if (/* третя умова */)
+{
+    // ...
+}
+else
+{
+    // жодна з умов не виконалася
+}</code></pre>
+        <p>Гілка <code>else</code> необов'язкова, а кількість гілок <code>else if</code> може бути будь-якою. У межах однієї конструкції виконається лише перший блок, умова якого істинна.</p>
+        <p>Наприклад, можна визначити тип речення за останнім символом:</p>
+        <pre><code>public static string GetTypeOfSentence(string sentence)
+{
+    if (sentence.EndsWith("?"))
+    {
+        return "question";
+    }
+    else if (sentence.EndsWith("!"))
+    {
+        return "exclamation";
+    }
+    else
+    {
+        return "general";
+    }
+}</code></pre>
+        <p>Отже: якщо останній символ — <code>?</code>, результатом буде <code>"question"</code>; якщо <code>!</code> — <code>"exclamation"</code>; в усіх інших випадках — <code>"general"</code>.</p>
+        <h2>Завдання</h2>
+        <p>На електронній мапі Вестеросу союзники Старків позначені зеленим кружечком, вороги — червоним, а нейтральні родини — сірим.</p>
+        <p>Напишіть метод <code>WhoIsThisHouseToStarks()</code>, який приймає прізвище родини та повертає одне з трьох значень: <code>"friend"</code>, <code>"enemy"</code> або <code>"neutral"</code>.</p>
+        <ul>
+            <li>Друзі (<code>"friend"</code>): <code>"Karstark"</code>, <code>"Tally"</code>.</li>
+            <li>Вороги (<code>"enemy"</code>): <code>"Lannister"</code>, <code>"Frey"</code>.</li>
+            <li>Усі інші родини — нейтральні (<code>"neutral"</code>).</li>
+        </ul>
+        <pre><code>App.WhoIsThisHouseToStarks("Karstark"); // "friend"
+App.WhoIsThisHouseToStarks("Frey");     // "enemy"
+App.WhoIsThisHouseToStarks("Joar");     // "neutral"
+App.WhoIsThisHouseToStarks("Ivanov");   // "neutral"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string WhoIsThisHouseToStarks(string house)
+    {
+        if (house == "Karstark" || house == "Tally")
+        {
+            return "friend";
+        }
+        else if (house == "Lannister" || house == "Frey")
+        {
+            return "enemy";
+        }
+
+        return "neutral";
+    }
+}`,
+    output: `friend
+enemy
+neutral
+neutral`
+},
+{
+    title: "C#: Тернарний оператор",
+    description: `
+        <p>Розгляньмо метод, який повертає модуль переданого числа:</p>
+        <pre><code>public static int Abs(int number)
+{
+    if (number >= 0)
+    {
+        return number;
+    }
+
+    return -number;
+}</code></pre>
+        <p>У C# є конструкція, яка за дією подібна до <code>if-else</code>, але є виразом. Це <strong>тернарний оператор</strong>. Він має три операнди й дає змогу записати просту умовну логіку компактніше:</p>
+        <pre><code>public static int Abs(int number)
+{
+    return number >= 0 ? number : -number;
+}</code></pre>
+        <p>Загальний шаблон: <code>умова ? вираз_якщо_true : вираз_якщо_false</code>. Спочатку перевіряється умова. Якщо вона істинна, обирається вираз після знака питання; якщо хибна — вираз після двокрапки.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>ConvertString()</code>, який приймає рядок. Якщо перша літера не є великою, метод має повернути перевернутий рядок. Якщо перша літера велика — повернути рядок без змін. Якщо передано порожній рядок, потрібно повернути порожній рядок.</p>
+        <pre><code>App.ConvertString("Hello"); // "Hello"
+App.ConvertString("hello"); // "olleh"
+App.ConvertString("");      // ""</code></pre>
+        <p>Для розв'язання використайте:</p>
+        <ul>
+            <li><code>Functions.StringReverse()</code> — метод, який перевертає рядок;</li>
+            <li><code>char.IsUpper()</code> — перевірка, чи є символ великою літерою.</li>
+        </ul>
+        <p>Спробуйте написати два варіанти розв'язання: зі звичайним <code>if-else</code> та з тернарним оператором. Не забудьте спочатку перевірити, чи рядок не порожній.</p>
+    `,
+    answer: String.raw`class App
+{
+    public static string ConvertString(string text)
+    {
+        if (text == "")
+        {
+            return "";
+        }
+
+        return char.IsUpper(text[0]) ? text : Functions.StringReverse(text);
+    }
+}`,
+    output: `Hello
+olleh
+`
+},
+{
+    title: "C#: Конструкція switch",
+    description: `
+        <p>Окрім <code>if</code>, у C# є конструкція <code>switch</code>. Вона зручна, коли потрібно перевірити, чи дорівнює одна змінна одному з кількох конкретних значень.</p>
+        <p>Наприклад, замість довгого ланцюжка <code>if-else</code> для перевірки статусу можна використати <code>switch</code>:</p>
+        <pre><code>switch (status)
+{
+    case "processing":
+        // Виконуємо першу дію
+        break;
+    case "paid":
+        // Виконуємо другу дію
+        break;
+    case "new":
+        // Виконуємо третю дію
+        break;
+    default:
+        // Інші значення
+        break;
+}</code></pre>
+        <p>Ключове слово <code>switch</code> задає змінну, значення якої перевіряється. Кожна гілка <code>case</code> відповідає окремому значенню. Гілка <code>default</code> виконується, якщо жоден із варіантів не підійшов; вона необов'язкова.</p>
+        <p>Команда <code>break</code> завершує виконання поточної гілки та виходить із конструкції <code>switch</code>. У кожній гілці можна виконувати довільний код.</p>
+        <p><code>switch</code> не є обов'язковим — задачу завжди можна розв'язати за допомогою <code>if-else</code>. Але коли потрібно порівняти одну змінну з кількома конкретними значеннями, <code>switch</code> часто робить код зрозумілішим.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>GetNumberExplanation()</code>, який приймає число та повертає його пояснення. Якщо для числа пояснення не передбачене, поверніть <code>null</code>.</p>
+        <p>Пояснення є лише для таких чисел:</p>
+        <ul>
+            <li><code>666</code> — <code>"devil number"</code>;</li>
+            <li><code>42</code> — <code>"answer for everything"</code>;</li>
+            <li><code>7</code> — <code>"prime number"</code>.</li>
+        </ul>
+        <pre><code>App.GetNumberExplanation(8);   // null
+App.GetNumberExplanation(666); // "devil number"
+App.GetNumberExplanation(42);  // "answer for everything"
+App.GetNumberExplanation(7);   // "prime number"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string GetNumberExplanation(int number)
+    {
+        switch (number)
+        {
+            case 666:
+                return "devil number";
+            case 42:
+                return "answer for everything";
+            case 7:
+                return "prime number";
+            default:
+                return null;
+        }
+    }
+}`,
+    output: `null
+devil number
+answer for everything
+prime number`
+}
+
+,
+{
+    title: "C#: Цикл while",
+    description: `
+        <p>Цикли дають змогу повторювати дії, кількість яких заздалегідь може бути невідомою. Кожне повторення називається <strong>ітерацією</strong>. Наприклад, щоб вивести всі числа від 1 до заданої межі, можна використати цикл <code>while</code>.</p>
+        <pre><code>public static void PrintNumbers(int lastNumber)
+{
+    var i = 1;
+
+    while (i <= lastNumber)
+    {
+        Console.WriteLine(i);
+        i = i + 1;
+    }
+
+    Console.WriteLine("finished!");
+}</code></pre>
+        <p>Цикл <code>while</code> складається з умови в круглих дужках і тіла у фігурних. Тіло виконується доти, доки умова істинна. На кожній ітерації лічильник потрібно змінювати, інакше цикл може стати нескінченним.</p>
+        <p>Важливо стежити за трьома речами: початковим значенням лічильника, умовою завершення та зміною лічильника.</p>
+        <h2>Завдання</h2>
+        <p>Змініть метод <code>PrintNumbers()</code> так, щоб він виводив числа у зворотному порядку — від переданого числа до 1. Ініціалізуйте лічильник максимальним значенням і зменшуйте його на кожній ітерації.</p>
+        <pre><code>App.PrintNumbers(4);
+// 4
+// 3
+// 2
+// 1
+// finished!</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static void PrintNumbers(int lastNumber)
+    {
+        var i = lastNumber;
+
+        while (i >= 1)
+        {
+            Console.WriteLine(i);
+            i--;
+        }
+
+        Console.WriteLine("finished!");
+    }
+}`,
+    output: `4
+3
+2
+1
+finished!`
+},
+{
+    title: "C#: Агрегація даних (числа)",
+    description: `
+        <p><strong>Агрегація</strong> — це обробка набору даних для отримання спільного результату: суми, добутку, мінімуму, максимуму або середнього значення.</p>
+        <p>Наприклад, суму всіх цілих чисел у діапазоні можна обчислити циклом. Для цього потрібна змінна-накопичувач, у якій зберігатиметься проміжний результат:</p>
+        <pre><code>public static int SumNumbersFromRange(int start, int finish)
+{
+    var i = start;
+    var sum = 0;
+
+    while (i <= finish)
+    {
+        sum = sum + i;
+        i++;
+    }
+
+    return sum;
+}</code></pre>
+        <p>Накопичувач <code>sum</code> починається з нуля — нейтрального елемента додавання. На кожній ітерації до нього додається поточне число.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>MultiplyNumbersFromRange()</code> у класі <code>App</code>. Він має перемножувати всі цілі числа в заданому діапазоні, включно з обома межами.</p>
+        <pre><code>App.MultiplyNumbersFromRange(1, 5); // 120
+App.MultiplyNumbersFromRange(2, 3); // 6
+App.MultiplyNumbersFromRange(6, 6); // 6</code></pre>
+        <p>Пам'ятайте, що нейтральний елемент множення — одиниця.</p>
+    `,
+    answer: String.raw`class App
+{
+    public static int MultiplyNumbersFromRange(int start, int finish)
+    {
+        var i = start;
+        var result = 1;
+
+        while (i <= finish)
+        {
+            result *= i;
+            i++;
+        }
+
+        return result;
+    }
+}`,
+    output: `120
+6
+6`
+},
+{
+    title: "C#: Агрегація даних (рядки)",
+    description: `
+        <p>Агрегувати можна не лише числа, а й рядки. Наприклад, можна поступово формувати новий рядок, додаючи до нього потрібні фрагменти.</p>
+        <p>Метод <code>Repeat()</code> повторює текст задану кількість разів:</p>
+        <pre><code>public static string Repeat(string text, int times)
+{
+    var result = "";
+    var i = 1;
+
+    while (i <= times)
+    {
+        result = result + text;
+        i++;
+    }
+
+    return result;
+}</code></pre>
+        <p>Початкове значення <code>result</code> — порожній рядок, нейтральний елемент конкатенації. На кожній ітерації до результату додається чергова частина.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>JoinNumbersFromRange()</code> у класі <code>App</code>. Він має об'єднати всі числа заданого діапазону в один рядок без роздільників. Для перетворення числа на рядок використовуйте <code>ToString()</code>.</p>
+        <pre><code>App.JoinNumbersFromRange(1, 1);  // "1"
+App.JoinNumbersFromRange(2, 3);  // "23"
+App.JoinNumbersFromRange(5, 10); // "5678910"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string JoinNumbersFromRange(int start, int finish)
+    {
+        var i = start;
+        var result = "";
+
+        while (i <= finish)
+        {
+            result += i.ToString();
+            i++;
+        }
+
+        return result;
+    }
+}`,
+    output: `1
+23
+5678910`
+},
+{
+    title: "C#: Обхід рядків",
+    description: `
+        <p>Рядок складається з символів, до яких можна звертатися за індексом. Індекси починаються з нуля, тому індекс останнього символу дорівнює <code>name.Length - 1</code>.</p>
+        <pre><code>public static void PrintNameBySymbol(string name)
+{
+    var i = 0;
+
+    while (i < name.Length)
+    {
+        Console.WriteLine(name[i]);
+        i++;
+    }
+}</code></pre>
+        <p>Умова <code>i &lt; name.Length</code> дає змогу пройти всі символи, не звертаючись за межі рядка.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте статичний метод <code>PrintReversedNameBySymbol()</code> у класі <code>App</code>. Він має виводити символи переданого слова по одному, але у зворотному порядку — від останнього до першого.</p>
+        <pre><code>App.PrintReversedNameBySymbol("Arya");
+// a
+// y
+// r
+// A</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static void PrintReversedNameBySymbol(string name)
+    {
+        var i = name.Length - 1;
+
+        while (i >= 0)
+        {
+            Console.WriteLine(name[i]);
+            i--;
+        }
+    }
+}`,
+    output: `a
+y
+r
+A`
+},
+{
+    title: "C#: Умови всередині циклу",
+    description: `
+        <p>У тілі циклу можна використовувати вже знайомі конструкції, зокрема <code>if</code>. Це дає змогу виконувати дію лише для тих елементів, які відповідають певній умові.</p>
+        <p>Наприклад, метод може порахувати, скільки разів певний символ зустрічається в рядку:</p>
+        <pre><code>public static int CountChars(string str, char ch)
+{
+    var i = 0;
+    var count = 0;
+
+    while (i < str.Length)
+    {
+        if (str[i] == ch)
+        {
+            count++;
+        }
+
+        i++;
+    }
+
+    return count;
+}</code></pre>
+        <p>Лічильник збільшується лише тоді, коли поточний символ збігається з шуканим. Лічильник позиції збільшується на кожній ітерації.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>CountCharsIgnoreCase()</code>, який працює так само, але не враховує регістр. Символи <code>'e'</code> та <code>'E'</code> мають вважатися однаковими. Скористайтеся методом <code>char.ToLower()</code>.</p>
+        <pre><code>App.CountCharsIgnoreCase("HexlEt", 'e'); // 2
+App.CountCharsIgnoreCase("HexlEt", 'E'); // 2</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static int CountCharsIgnoreCase(string str, char ch)
+    {
+        var i = 0;
+        var count = 0;
+        var target = char.ToLower(ch);
+
+        while (i < str.Length)
+        {
+            if (char.ToLower(str[i]) == target)
+            {
+                count++;
+            }
+
+            i++;
+        }
+
+        return count;
+    }
+}`,
+    output: `2
+2`
+},
+{
+    title: "C#: Формування рядків у циклах",
+    description: `
+        <p>Цикли часто використовують для створення нового рядка на основі символів початкового. Це різновид агрегації: на кожній ітерації ми змінюємо рядок-результат.</p>
+        <p>Один із базових прикладів — перевертання рядка. Якщо кожен новий символ додавати на початок результату, отримаємо рядок у зворотному порядку:</p>
+        <pre><code>public static string Reverse(string str)
+{
+    var i = 0;
+    var result = "";
+
+    while (i < str.Length)
+    {
+        result = str[i] + result;
+        i++;
+    }
+
+    return result;
+}</code></pre>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>Reverse()</code>, який обходить початковий рядок не з першого символу до останнього, а навпаки — від останнього до першого. Збирайте результат у звичайному порядку, додаючи кожен символ у кінець рядка.</p>
+        <pre><code>App.Reverse("Hexlet"); // "telxeH"
+App.Reverse("");       // ""</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string Reverse(string str)
+    {
+        var i = str.Length - 1;
+        var result = "";
+
+        while (i >= 0)
+        {
+            result += str[i];
+            i--;
+        }
+
+        return result;
+    }
+}`,
+    output: `telxeH
+
+`
+},
+{
+    title: "C#: Синтаксичний цукор",
+    description: `
+        <p>У C# є скорочені форми запису деяких операцій присвоєння. Їх називають <strong>синтаксичним цукром</strong>: вони не додають нових можливостей, але роблять код компактнішим.</p>
+        <pre><code>a = a + 1;  // те саме, що a += 1;
+a = a - 1;  // те саме, що a -= 1;
+a = a * 2;  // те саме, що a *= 2;
+a = a / 1;  // те саме, що a /= 1;
+a = a + "x"; // те саме, що a += "x";</code></pre>
+        <h2>Завдання</h2>
+        <p>Реалізуйте статичний метод <code>FilterString()</code> у класі <code>App</code>. Він приймає рядок і символ та повертає новий рядок, у якому всі входження цього символу видалено. Використайте цикл і скорочене присвоєння для додавання символів до результату.</p>
+        <pre><code>var str = "If I look back I am lost";
+App.FilterString(str, 'I'); // "f  look back  am lost"
+App.FilterString(str, 'o'); // "If I lk back I am lst"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string FilterString(string str, char charToRemove)
+    {
+        var result = "";
+
+        for (var i = 0; i < str.Length; i++)
+        {
+            if (str[i] != charToRemove)
+            {
+                result += str[i];
+            }
+        }
+
+        return result;
+    }
+}`,
+    output: `f  look back  am lost
+If I lk back I am lst`
+},
+{
+    title: "C#: Інкремент і декремент",
+    description: `
+        <p>Операції <code>++</code> та <code>--</code> збільшують або зменшують значення змінної на одиницю. Їх можна записувати перед змінною (префіксна форма) або після неї (постфіксна форма).</p>
+        <pre><code>var x = 5;
+
+Console.WriteLine(++x); // 6: спочатку збільшення
+Console.WriteLine(x);   // 6
+
+Console.WriteLine(x++); // 6: спочатку повернення значення
+Console.WriteLine(x);   // 7</code></pre>
+        <p>У префіксній формі змінна змінюється до повернення значення виразу. У постфіксній — значення виразу повертається до зміни змінної. Щоб не ускладнювати читання коду, використовуйте інкремент і декремент окремою інструкцією.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте статичний метод <code>MakeItFunny()</code> у класі <code>App</code>. Він приймає рядок і число <code>n</code>, а кожен n-й символ переводить у верхній регістр. Решта символів мають залишитися без змін. Для визначення кожного n-го символу використайте оператор залишку від ділення <code>%</code>.</p>
+        <pre><code>App.MakeItFunny("I never look back", 3);
+// "I NevEr LooK bAck"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string MakeItFunny(string text, int n)
+    {
+        var result = "";
+
+        for (var i = 0; i < text.Length; i++)
+        {
+            if ((i + 1) % n == 0)
+            {
+                result += char.ToUpper(text[i]);
+            }
+            else
+            {
+                result += text[i];
+            }
+        }
+
+        return result;
+    }
+}`,
+    output: `I NevEr LooK bAck`
+},
+{
+    title: "C#: Повернення з циклів",
+    description: `
+        <p>Під час роботи з циклами часто трапляються два сценарії: накопичення результату на кожній ітерації та пошук потрібного значення з можливістю завершити роботу достроково.</p>
+        <p>Наприклад, для перевірки простого числа перебирають можливі дільники. Якщо знайдено число, на яке аргумент ділиться без залишку, подальша перевірка не потрібна — можна одразу повернути <code>false</code>.</p>
+        <pre><code>public static bool IsPrime(int number)
+{
+    if (number < 2)
+    {
+        return false;
+    }
+
+    var divider = 2;
+
+    while (divider <= number / 2)
+    {
+        if (number % divider == 0)
+        {
+            return false;
+        }
+
+        divider++;
+    }
+
+    return true;
+}</code></pre>
+        <p>Якщо цикл завершився і дільника не знайдено, число просте. Тоді метод повертає <code>true</code>.</p>
+        <h2>Завдання</h2>
+        <p>Реалізуйте метод <code>HasChar()</code> у класі <code>App</code>. Він приймає рядок і символ та повертає <code>true</code>, якщо рядок містить цей символ. Регістр має враховуватися. Якщо символ знайдено, завершіть метод одразу.</p>
+        <pre><code>App.HasChar("Renly", 'R'); // true
+App.HasChar("Renly", 'r'); // false
+App.HasChar("Tommy", 'm'); // true
+App.HasChar("Tommy", 'd'); // false</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static bool HasChar(string str, char ch)
+    {
+        var i = 0;
+
+        while (i < str.Length)
+        {
+            if (str[i] == ch)
+            {
+                return true;
+            }
+
+            i++;
+        }
+
+        return false;
+    }
+}`,
+    output: `true
+false
+true
+false`
+},
+{
+    title: "C#: Цикл for",
+    description: `
+        <p>Цикл <code>while</code> зручний, коли кількість повторень заздалегідь невідома. Якщо ж вона відома, часто зручніше використовувати <code>for</code>.</p>
+        <pre><code>public static string ReverseString(string str)
+{
+    var result = "";
+
+    for (var i = 0; i < str.Length; i++)
+    {
+        result = str[i] + result;
+    }
+
+    return result;
+}</code></pre>
+        <p>У заголовку <code>for</code> зібрано три частини:</p>
+        <ul>
+            <li>початкове значення лічильника — виконується один раз перед циклом;</li>
+            <li>умова продовження — перевіряється перед кожною ітерацією;</li>
+            <li>зміна лічильника — виконується після кожної ітерації.</li>
+        </ul>
+        <h2>Завдання</h2>
+        <p>Семвелл помітив, що повідомлення перехоплюють у замку Близнюки. Він вирішив шифрувати їх так: міняти місцями кожну пару сусідніх символів. Якщо кількість символів непарна, останній символ залишається на місці.</p>
+        <p>Реалізуйте статичний метод <code>Encrypt()</code> у класі <code>App</code>, який приймає початкове повідомлення та повертає зашифрований рядок.</p>
+        <pre><code>App.Encrypt("move");   // "omev"
+App.Encrypt("attack"); // "taatkc"
+App.Encrypt("go!");    // "og!"</code></pre>
+    `,
+    answer: String.raw`class App
+{
+    public static string Encrypt(string message)
+    {
+        var result = "";
+
+        for (var i = 0; i < message.Length; i += 2)
+        {
+            if (i + 1 < message.Length)
+            {
+                result += message[i + 1];
+                result += message[i];
+            }
+            else
+            {
+                result += message[i];
+            }
+        }
+
+        return result;
+    }
+}`,
+    output: `omev
+taatkc
+og!`
+}
+
+
+];
+
+let currentLevel = 0;
+
+function loadLevel(index) {
+    if (index < 0 || index >= levels.length) return;
+
+    currentLevel = index;
+
+    const level = levels[index];
+
+    document.getElementById("levelTitle").textContent = level.title;
+    document.getElementById("levelDescription").innerHTML = level.description;
+
+    document.getElementById("levelCounter").textContent =
+        `Рівень ${index + 1} із ${levels.length}`;
+
+    document.getElementById("codeInput").value = "";
+
+    document.getElementById("result").className = "result";
+    document.getElementById("result").textContent = "";
+
+    document.getElementById("outputFrame").srcdoc = "";
+
+    createNavigation();
+}
+
+function checkAnswer() {
+    const userCode = document.getElementById("codeInput").value.trim();
+    const correct = levels[currentLevel].answer.trim();
+
+    const result = document.getElementById("result");
+    const outputFrame = document.getElementById("outputFrame");
+
+    if (userCode === correct) {
+        result.className = "result success";
+        result.textContent = "Правильно! Чудова робота!";
+
+        const output = levels[currentLevel].output;
+
+        outputFrame.srcdoc = `
+            <!DOCTYPE html>
+            <html lang="uk">
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    body {
+                        font-family: Consolas, monospace;
+                        padding: 12px;
+                        white-space: pre-wrap;
+                    }
+                </style>
+            </head>
+            <body>${escapeHtml(output)}</body>
+            </html>
+        `;
+    } else {
+        result.className = "result error";
+        result.textContent =
+            "Неправильно. Перевірте код і спробуйте ще раз.";
+
+        outputFrame.srcdoc = "";
+    }
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function nextLevel() {
+    if (currentLevel < levels.length - 1) {
+        loadLevel(currentLevel + 1);
+    }
+}
+
+function prevLevel() {
+    if (currentLevel > 0) {
+        loadLevel(currentLevel - 1);
+    }
+}
+
+function toggleNavigation() {
+    document.getElementById("navMenu").classList.toggle("show");
+}
+
+function createNavigation() {
+    const menu = document.getElementById("navMenu");
+    menu.innerHTML = "";
+
+    // Тематичні розділи навігації. Номери відповідають індексам рівнів у масиві.
+    const sections = [
+        { title: "Основи C#", start: 0, end: 3 },
+        { title: "Арифметика", start: 4, end: 9 },
+        { title: "Синтаксис і робота з рядками", start: 10, end: 13 },
+        { title: "Змінні", start: 14, end: 22 },
+        { title: "Типи даних", start: 23, end: 27 },
+        { title: "Методи", start: 28, end: 41 },
+        { title: "Логіка та логічні оператори", start: 42, end: 47 },
+        { title: "Умовні конструкції", start: 48, end: 52 },
+        { title: "Цикли", start: 53, end: 62 }
+    ];
+
+    sections.forEach(section => {
+        const heading = document.createElement("div");
+        heading.className = "nav-section-title";
+        heading.textContent = section.title;
+        menu.appendChild(heading);
+
+        for (let index = section.start; index <= section.end && index < levels.length; index++) {
+            const level = levels[index];
+            const item = document.createElement("div");
+            item.className = "nav-item" + (index === currentLevel ? " active" : "");
+            item.textContent = `${index + 1}. ${level.title}`;
+            item.onclick = function() {
+                loadLevel(index);
+                menu.classList.remove("show");
+            };
+            menu.appendChild(item);
+        }
+    });
+}
+
+document.addEventListener("click", function(event) {
+    const menu = document.getElementById("navMenu");
+    const button = document.querySelector(".nav-button");
+
+    if (!menu.contains(event.target) && !button.contains(event.target)) {
+        menu.classList.remove("show");
+    }
+});
+
+loadLevel(0);
+
+</script>
+
+</body>
+</html>
